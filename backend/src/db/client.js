@@ -36,7 +36,8 @@ function getCollections(c) {
   return {
     books: db.collection("Books"),
     users: db.collection("users"),
-    inquiries: db.collection("inquiries")
+    inquiries: db.collection("inquiries"),
+    orders: db.collection("orders")
   };
 }
 

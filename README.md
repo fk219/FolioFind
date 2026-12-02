@@ -36,7 +36,8 @@ The Reading Room renders those shelves as book spines on dark wood, then lists t
 - **Reading Room.** Three account-scoped shelves with counts, a spine-based visualisation, private notes up to 280 characters, move, edit, and remove.
 - **Selling.** Any signed-in reader can list a copy with its condition, price, cover URL, and description, then manage it from My listings.
 - **Buyer enquiries.** A signed-in reader can send a 10 to 500 character enquiry on an available copy. The seller sees the message, buyer name, and buyer email in My listings.
-- **Listing management.** Mark a copy sold to remove it from the public shelves, relist it, or delete it with an inline confirmation.
+- **Ordered checkout.** A buyer claims one specific copy with a shipping address and an idempotency key. The copy is reserved while the order is pending, then marked sold on payment and returned to the shelf on cancellation or refund. The Orders desk has separate Purchases and Sales tabs for the four transitions.
+- **Listing management.** Mark a copy sold to remove it from the public shelves, relist it, or delete it with an inline confirmation. A reserved copy cannot be deleted or relisted while an order is open.
 - **Admin ledger.** Catalogue totals, category spread, recent additions, an inventory table, upload, edit, and delete, protected by an admin route guard.
 - **Accounts and demo entry.** Register, sign in, and sign out with JWT auth. The login page offers one-click demo reader and demo admin access.
 - **Cover handling.** Bundled local covers under `/covers/*`, with a typographic fallback when an image is missing or fails to load.
@@ -57,19 +58,22 @@ The Reading Room renders those shelves as book spines on dark wood, then lists t
 |---|---|---|
 | Web app | React 18, Vite 4, React Router 6, Tailwind CSS 3 | Storefront, copy pages, Reading Room, seller tools, and admin pages, written in JSX. |
 | API | Node.js 22, Express 4 | REST routes for auth, catalogue, sellers, enquiries, admin statistics, and the shelf. |
-| Data | MongoDB with the native `mongodb` driver 6 | `users` hold an embedded shelf array; `books` hold copy records; `inquiries` hold buyer messages. |
-| Validation | Zod 4 | Registration, login, book create/patch, status changes, enquiries, and shelf updates. |
+| Data | MongoDB with the native `mongodb` driver 6 | `users` hold an embedded shelf array; `books` hold copy records; `orders` hold the purchase lifecycle; `inquiries` hold buyer messages. |
+| Validation | Zod 4 | Registration, login, book create/patch, status changes, enquiries, shelf updates, and order checkout/actions. |
 | Auth | JWT Bearer tokens, bcryptjs | Seven-day tokens by default, hashed passwords, and a role check for admin routes. |
 | Security | Helmet with CSP, single-origin CORS, express-rate-limit | Security headers, one allowed browser origin, and 50 auth requests per 15 minutes per IP. |
-| API tests | Jest 29, Supertest, MongoDB | 47 tests across auth, catalogue, admin statistics, and the shelf. |
+| API tests | Jest 29, Supertest, `mongodb-memory-server` | 54 tests across auth, catalogue, admin statistics, the shelf, and the order lifecycle. |
 | Web tests | Vitest, Testing Library, jsdom | Auth provider and admin route-guard tests. |
+| Browser tests | Playwright | Two end-to-end order flows against a disposable API and database. |
 | Build and hosting | Vite build, Node copy script, Render, Vercel, MongoDB Atlas, GitHub Actions | The frontend build is copied into `backend/public`; Render can serve the whole app, while Vercel proxies `/api` to it. |
 
 ## Architecture
 
-The React SPA talks to an Express API under `/api`. Auth routes issue a JWT; the browser stores it in `localStorage` and sends it as `Authorization: Bearer <token>`. Book routes are public for reads and authenticated for writes. The shelf router is authenticated as a whole.
+The React SPA talks to an Express API under `/api`. Auth routes issue a JWT; the browser stores it in `localStorage` and sends it as `Authorization: Bearer <token>`. Book routes are public for reads and authenticated for writes. The shelf and order routers are authenticated as a whole.
 
-Each book document stores the seller's id, email, and display name at listing time, so a listing can be rendered without a join. The shelf is an array on the user document, with `bookId`, `status`, `note`, and timestamps. The public catalogue query excludes `sold` copies. Admin statistics count the full catalogue and group it by category.
+Each book document stores the seller's id, email, and display name at listing time, so a listing can be rendered without a join. The shelf is an array on the user document, with `bookId`, `status`, `note`, and timestamps. The public catalogue query returns only `available` copies, so sold and reserved copies disappear from the shop.
+
+Checkout treats the copy as the inventory unit. A conditional `findOneAndUpdate` flips `Books.status` from `available` to `reserved`; only the winner of that write can insert the order. The order stores a price and copy snapshot, a shipping address, a status history, and a buyer-scoped idempotency key. A unique partial index on `(buyerId, idempotencyKey)` makes double submits and retries return the same order. The full state machine, index list, race tests, and limits are in [docs/orders.md](docs/orders.md).
 
 ```
 Browser (React SPA, JWT in localStorage)
@@ -79,10 +83,12 @@ Express API
    |-- /api/auth    register, login, me
    |-- /api/books   catalogue, seller listings, enquiries, admin stats
    |-- /api/shelf   Reading Room
+   |-- /api/orders  claim a copy, purchase/sales lists, transitions
    v
 MongoDB
    |-- users      account + role + embedded shelf[]
    |-- books      copy record + seller snapshot + status
+   |-- orders     buyer/seller snapshot + status history + idempotency key
    |-- inquiries  buyer message + seller snapshot
 ```
 
@@ -208,42 +214,68 @@ All seeded books, sellers, and condition notes are demo data. Do not enter perso
 | `POST` | `/api/auth/register` | Create a reader account. Password length is 8 to 128 characters. |
 | `POST` | `/api/auth/login` | Sign in and receive a JWT. |
 | `GET` | `/api/auth/me` | Return the authenticated user. |
-| `GET` | `/api/books` | Public catalogue. Supports `q`, `category`, `minPrice`, `maxPrice`, `sort`, `page`, and `limit`; hides sold copies. |
+| `GET` | `/api/books` | Public catalogue. Supports `q`, `category`, `minPrice`, `maxPrice`, `sort`, `page`, and `limit`; returns only available copies. |
 | `GET` | `/api/books/stats` | Admin-only catalogue totals and category counts. |
 | `GET` | `/api/books/mine` | Listings owned by the signed-in seller. |
 | `GET` | `/api/books/inquiries/mine` | Enquiries received by the signed-in seller. |
 | `GET` | `/api/books/:id` | One copy record. |
 | `POST` | `/api/books` | Create a listing. Any signed-in user becomes the seller. |
 | `PATCH` | `/api/books/:id` | Update a listing. Owner or admin. |
-| `PATCH` | `/api/books/:id/status` | Set `available`, `sold`, or `pending`. Owner or admin. |
+| `PATCH` | `/api/books/:id/status` | Set `available`, `sold`, `pending`, or `reserved`. Owner or admin. |
 | `POST` | `/api/books/:id/inquiry` | Send a 10 to 500 character enquiry on an available copy. |
 | `DELETE` | `/api/books/:id` | Delete a listing. Owner or admin. |
 | `GET` | `/api/shelf` | Return the signed-in reader's shelf and per-shelf counts. |
 | `PUT` | `/api/shelf/:bookId` | Add or move a copy. Body: `status` (`want-to-read`, `reading`, `finished`) and optional `note`. |
 | `DELETE` | `/api/shelf/:bookId` | Remove a copy from the shelf. |
+| `POST` | `/api/orders` | Claim an available copy. Body: `bookId`, `idempotencyKey`, shipping fields, optional note. Returns 201, or 200 with the existing order on replay. |
+| `GET` | `/api/orders/mine` | The signed-in buyer's purchases. |
+| `GET` | `/api/orders/seller` | Orders for copies the signed-in user is selling. |
+| `GET` | `/api/orders/:id` | One order. Buyer, seller, or admin only. |
+| `POST` | `/api/orders/:id/pay` | Seller/admin: `pending` to `paid`; marks the copy sold. |
+| `POST` | `/api/orders/:id/fulfill` | Seller/admin: `paid` to `fulfilled`. |
+| `POST` | `/api/orders/:id/cancel` | Buyer/seller/admin: `pending` to `cancelled`; releases the copy. |
+| `POST` | `/api/orders/:id/refund` | Seller/admin: `paid` or `fulfilled` to `refunded`; releases the copy. |
 
 ## Tests
 
 ```bash
-npm test --prefix backend
-npm test --prefix frontend
+npm test --prefix backend          # 54 API tests
+npm test --prefix frontend         # 5 web tests
+npm run test:e2e --prefix frontend # 2 Playwright order flows
 ```
 
-- **API:** `jest --runInBand`, 47 tests across auth, catalogue, admin statistics, and the shelf. The tests need a running MongoDB at `MONGO_URI`, or `mongodb://localhost:27017`; each suite creates an isolated database and drops it afterwards.
+- **API:** `jest --runInBand`, 54 tests across auth, catalogue, admin statistics, the shelf, and orders. Each suite starts its own `mongodb-memory-server`; set `TEST_MONGO_URI` to use a CI service instead. The unique order index is created in the test database, so replay and double-submit protection are tested against the real constraint.
 - **Web:** `vitest run`, 5 tests: one for the auth provider and four for the admin route guard.
+- **Browser:** `playwright test`, 2 flows. The config starts a disposable API on port 5055 and the Vite app on 5173. One flow buys a copy as the demo reader, signs in as the demo admin to mark it paid and fulfilled, then verifies the reader sees it. The other cancels an order and checks the copy returns to the shop.
+
+The order tests specifically cover the inventory race: two buyers calling `POST /api/orders` for the same copy produce exactly one 201 and one 409, with one order document and a reserved copy.
+
+## Evidence
+
+| Claim | Where it is proven |
+|---|---|
+| One copy cannot be sold twice | Concurrent buyer test in `backend/tests/orders.test.js` |
+| A repeated submit returns the same order | Idempotency replay test plus the unique partial index |
+| Reserved copies leave the shop | `list` filters `status: "available"`; order tests assert the flip |
+| Buyers cannot read or pay other orders | Ownership/role assertions in the order tests |
+| The full lifecycle works through the UI | `frontend/e2e/orders.spec.js` |
 
 ## Deployment
 
-- **Render:** `render.yaml` defines one Node web service named `foliofind` on the free plan in Singapore. Build: `npm install --prefix backend && npm install --prefix frontend && npm run build`. Start: `node backend/src/server.js`. Health check: `/api/books`. The live service is https://foliofind.onrender.com.
+- **Render:** `render.yaml` defines one Node web service named `foliofind` on the free plan in Singapore. Build: `npm install --prefix backend && npm install --prefix frontend && npm run build`. Start: `node backend/src/server.js`. Health check: `/health`. The live service is https://foliofind.onrender.com.
 - **Render environment:** `NODE_ENV=production`, `NODE_VERSION=22`, `MONGO_URI`, `JWT_SECRET`, `JWT_EXPIRES_IN=7d`, `ADMIN_EMAIL=admin@example.com`, `ADMIN_PASSWORD`, and `CORS_ORIGIN`.
 - **Vercel:** `frontend/vercel.json` proxies `/api/:path*` to `https://foliofind.onrender.com/api/:path*` and rewrites other paths to `index.html`. The Render service also serves the complete app as a same-origin fallback.
 - **Split deployment:** host `frontend/dist` as a static site and set `CORS_ORIGIN` to its exact origin. Covers remain under `/covers/*` in both layouts.
 - **Serverless API option:** `backend/vercel.json` and `backend/index.js` provide a Vercel handler, but the checked-in `render.yaml` and the live setup use Render.
-- **CI:** `.github/workflows/ci.yml` runs backend tests and lint with a `mongo:7` service, then frontend lint, tests, and build on Node 22.
+- **CI:** `.github/workflows/ci.yml` runs backend tests and lint with a `mongo:7` service, then frontend lint, tests, and build on Node 22, then the Playwright E2E job against the disposable API.
 
 ## Limits and notes
 
-- **No checkout or payments.** The shop is a catalogue. A buyer enquiry is a stored message, not a chat thread; the seller replies by email using the address shown in My listings.
+- **No card payments.** Checkout records an order and reserves the copy; "paid" is a seller/admin action, not a Stripe or Razorpay charge. There is no card form, receipt, payout, or provider refund.
+- **Reservations do not expire.** A pending order holds its copy until a buyer, seller, or admin cancels it, or the seller marks it paid. A production marketplace needs a timeout sweep and a system actor in the order history.
+- **Two writes per transition.** Order state and book state are updated separately, without a replica-set transaction. A crash between them can leave an inconsistent pair; the writes are conditional, so a retry or manual reconciliation can fix it. The alternative is documented in `docs/orders.md`.
+- **Demo admin is public.** The seeded `admin@example.com` account is intentionally reachable from the login page and can edit the demo catalogue. Do not put real inventory or personal data in this database.
+- **Shipping is a form, not a carrier integration.** The address is stored and shown to the seller; there is no label, tracking number, or delivery estimate.
 - **Auth scope.** The JWT lives in `localStorage`, lasts seven days by default, and has no refresh, revocation, email verification, password reset, or account deletion. Treat it as a portfolio implementation, not a hardened marketplace.
 - **Search scope.** Catalogue search matches book title and author name only. It does not search descriptions or condition notes.
 - **Admin creation is one-shot.** `seedAdminIfNeeded` returns if an account with `ADMIN_EMAIL` already exists, so changing `ADMIN_PASSWORD` in the environment does not rotate an existing admin password.

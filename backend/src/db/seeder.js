@@ -155,10 +155,33 @@ const REAL_BOOKS = [
 
 async function seedBooksIfNeeded(collections) {
   try {
-    const count = await collections.books.countDocuments();
-    if (count > 0) return;
-
     const admin = await collections.users.findOne({ role: "admin" });
+    const count = await collections.books.countDocuments();
+
+    // Older databases were seeded before the admin account existed, leaving
+    // listings owned by the placeholder "admin_seed" id. Adopt those copies
+    // into the real admin account so the seller desk can manage them.
+    if (count > 0) {
+      if (!admin) return;
+      const adopted = await collections.books.updateMany(
+        { sellerId: "admin_seed" },
+        {
+          $set: {
+            sellerId: String(admin._id),
+            sellerEmail: admin.email,
+            sellerName: "The FolioFind desk",
+            updatedAt: new Date()
+          }
+        }
+      );
+      if (adopted.modifiedCount > 0) {
+        process.stdout.write(
+          `Adopted ${adopted.modifiedCount} seed listings into the admin account.\n`
+        );
+      }
+      return;
+    }
+
     const docs = REAL_BOOKS.map(book => ({
       ...book,
       sellerId: admin ? String(admin._id) : book.sellerId,

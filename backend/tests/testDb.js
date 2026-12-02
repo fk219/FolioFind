@@ -1,31 +1,47 @@
 const { MongoClient } = require("mongodb");
+const { MongoMemoryServer } = require("mongodb-memory-server");
 
 async function createTestDb() {
-  // Tests must use a disposable MongoDB, never the production database from .env.
-  const uri = process.env.MONGO_URI || "mongodb://127.0.0.1:27017/folioFind-test";
+  // Tests always use a disposable database. An explicit TEST_MONGO_URI can
+  // point at a CI service, but the default is an in-process MongoDB so a
+  // developer can never touch the Atlas database from a test run.
+  let memoryServer = null;
+  let uri = process.env.TEST_MONGO_URI;
+
+  if (!uri) {
+    memoryServer = await MongoMemoryServer.create();
+    uri = memoryServer.getUri();
+  }
+
   const client = new MongoClient(uri);
   await client.connect();
 
-  // Create a unique database name per test suite to run in absolute isolation
   const randomSuffix = Math.random().toString(36).substring(7);
   const dbName = `BookInventoryTest_${randomSuffix}`;
   const db = client.db(dbName);
 
   const collections = {
     books: db.collection("Books"),
-    users: db.collection("users")
+    users: db.collection("users"),
+    inquiries: db.collection("inquiries"),
+    orders: db.collection("orders")
   };
+
+  const { ensureIndexes } = require("../src/db/indexes");
+  await ensureIndexes(collections);
 
   async function cleanup() {
     try {
-      // Drop the isolated database to prevent cluttering the MongoDB cluster
       await db.dropDatabase();
-    } catch (e) {
-      console.warn("Failed to drop test database:", e.message);
+    } catch (error) {
+      console.warn("Failed to drop test database:", error.message);
     }
     try {
       await client.close();
-    } catch (e) {}
+    } catch {}
+    try {
+      if (memoryServer) await memoryServer.stop();
+    } catch {}
   }
 
   return { collections, cleanup };

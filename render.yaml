@@ -6,7 +6,7 @@ services:
     region: singapore
     buildCommand: npm install --prefix backend && npm install --prefix frontend && npm run build
     startCommand: node backend/src/server.js
-    healthCheckPath: /api/books
+    healthCheckPath: /health
     envVars:
       - key: NODE_ENV
         value: production

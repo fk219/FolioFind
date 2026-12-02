@@ -3,10 +3,12 @@ const { connectDb, getCollections } = require("./db/client");
 const { port } = require("./config");
 const { seedAdminIfNeeded, seedDemoReaderIfNeeded } = require("./controllers/authController");
 const { seedBooksIfNeeded } = require("./db/seeder");
+const { ensureIndexes } = require("./db/indexes");
 
 async function start() {
   const client = await connectDb();
   const collections = getCollections(client);
+  await ensureIndexes(collections);
   await seedAdminIfNeeded(collections);
   await seedDemoReaderIfNeeded(collections);
   await seedBooksIfNeeded(collections);

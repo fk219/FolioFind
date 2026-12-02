@@ -16,6 +16,10 @@ module.exports = {
       files: ['**/*.test.{js,jsx}', '**/__tests__/**/*.{js,jsx}'],
       env: { browser: true, es2020: true, jest: true },
     },
+    {
+      files: ['playwright.config.js', 'e2e/**/*.js'],
+      env: { node: true, es2020: true },
+    },
   ],
   rules: {
     'react-refresh/only-export-components': 'off',

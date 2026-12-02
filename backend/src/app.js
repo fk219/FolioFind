@@ -23,6 +23,15 @@ function createApp({ collections }) {
   app.use(cors({ origin: corsOrigin }));
   app.use(express.json());
 
+  app.get("/health", async (_req, res) => {
+    try {
+      await collections.books.estimatedDocumentCount();
+      res.json({ status: "ok" });
+    } catch {
+      res.status(503).json({ status: "degraded" });
+    }
+  });
+
   // Serve static assets from public folder
   const publicPath = path.resolve(__dirname, "..", "public");
   app.use(express.static(publicPath));
@@ -33,6 +42,7 @@ function createApp({ collections }) {
   app.use("/api/auth", require("./routes/auth")(collections));
   app.use("/api/books", require("./routes/books")(collections));
   app.use("/api/shelf", require("./routes/shelf")(collections));
+  app.use("/api/orders", require("./routes/orders")(collections));
 
   // Wildcard client router fallback - routes HTML page requests to index.html
   app.get("*", (req, res, next) => {

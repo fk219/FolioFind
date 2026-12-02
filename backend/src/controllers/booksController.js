@@ -22,7 +22,7 @@ async function list(
   collections,
   { category, page = 1, limit = 12, q, minPrice, maxPrice, sort = "newest" } = {}
 ) {
-  const query = { status: { $ne: "sold" } };
+  const query = { status: "available" };
   if (category) query.category = category;
   if (q) {
     const pattern = new RegExp(escapeRegex(String(q)), "i");
@@ -115,6 +115,11 @@ async function remove(collections, id, user) {
     err.statusCode = 403;
     throw err;
   }
+  if (book.status === "reserved") {
+    const err = new Error("This copy is reserved by an open order");
+    err.statusCode = 409;
+    throw err;
+  }
   await collections.books.deleteOne({ _id });
   return { success: true };
 }
@@ -130,6 +135,11 @@ async function updateStatus(collections, id, status, user) {
   if (String(book.sellerId) !== String(user.id) && user.role !== "admin") {
     const err = new Error("Forbidden");
     err.statusCode = 403;
+    throw err;
+  }
+  if (book.status === "reserved" && status !== "sold") {
+    const err = new Error("This copy is reserved by an open order");
+    err.statusCode = 409;
     throw err;
   }
   await collections.books.updateOne(

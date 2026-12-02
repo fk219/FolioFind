@@ -21,7 +21,7 @@ const bookPatchSchema = bookSchema.partial().refine((v) => Object.keys(v).length
 });
 
 const statusSchema = z.object({
-  status: z.enum(["available", "sold", "pending"])
+  status: z.enum(["available", "sold", "pending", "reserved"])
 });
 
 const inquirySchema = z.object({

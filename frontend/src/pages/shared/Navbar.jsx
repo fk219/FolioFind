@@ -82,6 +82,9 @@ export default function Navbar() {
               <Link to="/my-listings" className="link-line font-mono text-[10px] uppercase tracking-[0.14em] text-muted hover:text-ink">
                 {displayName}
               </Link>
+              <Link to="/orders" className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted hover:text-ink">
+                Orders
+              </Link>
               {user.role === "admin" && (
                 <Link to="/admin/dashboard" className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted hover:text-ink">
                   Dashboard

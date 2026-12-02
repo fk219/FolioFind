@@ -10,7 +10,9 @@
     try {
       const stored = localStorage.getItem(KEY);
       if (stored === "light" || stored === "dark") return stored;
-    } catch {}
+    } catch {
+      // Storage can be blocked in private mode; fall back to the default theme.
+    }
     return root.dataset.theme === "light" ? "light" : "dark";
   };
 
@@ -26,7 +28,9 @@
     root.style.colorScheme = theme;
     try {
       localStorage.setItem(KEY, theme);
-    } catch {}
+    } catch {
+      // Preference is best-effort; the toggle still works for this page.
+    }
     if (button) {
       button.innerHTML = icon(theme === "dark" ? "sun" : "moon");
       button.setAttribute("aria-label", label(theme));

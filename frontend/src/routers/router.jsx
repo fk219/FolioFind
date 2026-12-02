@@ -11,6 +11,7 @@ const SingleBook = lazy(() => import("../pages/shared/SingleBook"));
 const SellBook = lazy(() => import("../pages/SellBook"));
 const ReadingRoom = lazy(() => import("../pages/ReadingRoom"));
 const MyListings = lazy(() => import("../pages/MyListings"));
+const Orders = lazy(() => import("../pages/Orders"));
 const Login = lazy(() => import("../pages/Login"));
 const Signup = lazy(() => import("../pages/Signup"));
 const Logout = lazy(() => import("../pages/Logout"));
@@ -39,7 +40,8 @@ const router = createBrowserRouter([
       { path: "/blog", element: <Lazy><Blog /></Lazy> },
       { path: "/reading-room", element: <Lazy><ReadingRoom /></Lazy> },
       { path: "/sell", element: <Lazy><SellBook /></Lazy> },
-      { path: "/my-listings", element: <Lazy><MyListings /></Lazy> }
+      { path: "/my-listings", element: <Lazy><MyListings /></Lazy> },
+      { path: "/orders", element: <Lazy><Orders /></Lazy> }
     ]
   },
   {

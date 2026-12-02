@@ -5,6 +5,7 @@ import { AuthContext } from '../../contexts/AuthProvider'
 import { ShelfContext } from '../../contexts/ShelfProvider'
 import BookCover from '../../components/BookCover'
 import { sendInquiry } from '../../api/books'
+import { createOrder } from '../../api/orders'
 
 const STATUS_OPTIONS = [
   { value: 'want-to-read', label: 'Want to read' },
@@ -38,6 +39,17 @@ const SingleBook = () => {
   const [inquirySending, setInquirySending] = useState(false)
   const [inquiryMessage, setInquiryMessage] = useState('')
   const [inquiryError, setInquiryError] = useState('')
+  const [checkoutOpen, setCheckoutOpen] = useState(false)
+  const [orderSending, setOrderSending] = useState(false)
+  const [orderError, setOrderError] = useState('')
+  const [shipping, setShipping] = useState({
+    shippingName: user?.fullName || '',
+    shippingAddress: '',
+    shippingCity: '',
+    shippingPostalCode: '',
+    shippingCountry: '',
+    shippingPhone: ''
+  })
 
   useEffect(() => {
     setStatus(shelfItem?.shelf?.status || '')
@@ -76,6 +88,36 @@ const SingleBook = () => {
       setError('Could not save the note.')
     } finally {
       setSaving(false)
+    }
+  }
+
+  const updateShipping = (field) => (event) => {
+    setShipping((current) => ({ ...current, [field]: event.target.value }))
+  }
+
+  const submitOrder = async (event) => {
+    event.preventDefault()
+    if (!token) {
+      navigate('/login', { state: { from: location } })
+      return
+    }
+    setOrderSending(true)
+    setOrderError('')
+    try {
+      const key = globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(16).slice(2)}`
+      await createOrder({
+        token,
+        payload: {
+          bookId: data._id,
+          idempotencyKey: key,
+          ...shipping
+        }
+      })
+      navigate('/orders')
+    } catch (err) {
+      setOrderError(err.message || 'Could not create the order.')
+    } finally {
+      setOrderSending(false)
     }
   }
 
@@ -223,12 +265,76 @@ const SingleBook = () => {
                     </Link>
                   )
                 )}
+                {data.status === 'available' && user?.email !== data.sellerEmail && (
+                  user ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setCheckoutOpen((open) => !open)
+                        setOrderError('')
+                      }}
+                      className="btn-primary min-h-10 px-3 py-2"
+                      aria-expanded={checkoutOpen}
+                    >
+                      Buy this copy
+                    </button>
+                  ) : (
+                    <Link to="/login" state={{ from: location }} className="btn-primary min-h-10 px-3 py-2">
+                      Sign in to buy
+                    </Link>
+                  )
+                )}
                 {user?.email === data.sellerEmail && (
                   <Link to="/my-listings" className="btn-outline min-h-10 px-3 py-2">
                     Your listing
                   </Link>
                 )}
               </div>
+
+              {checkoutOpen && user && (
+                <form onSubmit={submitOrder} className="border-b border-line px-5 py-4">
+                  <p className="field-label">Shipping details</p>
+                  <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                    <label className="text-sm text-ink">
+                      Name
+                      <input required value={shipping.shippingName} onChange={updateShipping('shippingName')} className="input-field mt-1" />
+                    </label>
+                    <label className="text-sm text-ink">
+                      Phone
+                      <input value={shipping.shippingPhone} onChange={updateShipping('shippingPhone')} className="input-field mt-1" />
+                    </label>
+                    <label className="text-sm text-ink sm:col-span-2">
+                      Address
+                      <input required value={shipping.shippingAddress} onChange={updateShipping('shippingAddress')} className="input-field mt-1" />
+                    </label>
+                    <label className="text-sm text-ink">
+                      City
+                      <input required value={shipping.shippingCity} onChange={updateShipping('shippingCity')} className="input-field mt-1" />
+                    </label>
+                    <label className="text-sm text-ink">
+                      Postal code
+                      <input required value={shipping.shippingPostalCode} onChange={updateShipping('shippingPostalCode')} className="input-field mt-1" />
+                    </label>
+                    <label className="text-sm text-ink sm:col-span-2">
+                      Country
+                      <input required value={shipping.shippingCountry} onChange={updateShipping('shippingCountry')} className="input-field mt-1" />
+                    </label>
+                  </div>
+                  {orderError && <p className="mt-3 text-sm text-oxblood" role="alert">{orderError}</p>}
+                  <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+                    <p className="font-mono text-[9px] uppercase tracking-[0.12em] text-muted">
+                      Pending orders hold this copy until payment or cancellation.
+                    </p>
+                    <button
+                      type="submit"
+                      disabled={orderSending}
+                      className="btn-primary min-h-9 px-4 py-1.5 disabled:opacity-50"
+                    >
+                      {orderSending ? 'Placing order…' : 'Place order'}
+                    </button>
+                  </div>
+                </form>
+              )}
 
               {inquiryOpen && user && (
                 <form onSubmit={submitInquiry} className="border-b border-line px-5 py-4">
