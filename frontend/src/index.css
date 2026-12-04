@@ -1,4 +1,4 @@
-@tailwind base;
+﻿@tailwind base;
 @tailwind components;
 @tailwind utilities;
 
@@ -9,7 +9,7 @@
   --oxblood: #274c3d;
   --olive: #6c7357;
   --brass: #a77d42;
-  --muted: rgba(23, 32, 27, 0.62);
+  --muted: rgba(23, 32, 27, 0.68);
   --line: rgba(23, 32, 27, 0.17);
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -545,7 +545,7 @@ html[data-theme="dark"] ::selection {
 }
 
 .reading-room-head .eyebrow {
-  color: rgba(241, 238, 230, 0.45);
+  color: rgba(241, 238, 230, 0.65);
 }
 
 .reading-room-head h2 {
@@ -576,7 +576,7 @@ html[data-theme="dark"] ::selection {
   gap: 0.45rem;
   margin-top: 1.5rem;
   padding-bottom: 0.35rem;
-  border-bottom: 1px solid rgba(241, 238, 230, 0.35);
+  border-bottom: 1px solid rgba(241, 238, 230, 0.55);
   color: var(--paper);
   font-family: 'Space Mono', ui-monospace, monospace;
   font-size: 9px;
@@ -607,7 +607,7 @@ html[data-theme="dark"] ::selection {
   gap: 1rem;
   padding: 0.9rem 1.4rem;
   border-bottom: 1px solid rgba(241, 238, 230, 0.12);
-  color: rgba(241, 238, 230, 0.45);
+  color: rgba(241, 238, 230, 0.65);
   font-family: 'Space Mono', ui-monospace, monospace;
   font-size: 8px;
   letter-spacing: 0.14em;
@@ -664,7 +664,7 @@ html[data-theme="dark"] ::selection {
 
 .reading-shelf-label em {
   margin-top: 0.35rem;
-  color: rgba(241, 238, 230, 0.4);
+  color: rgba(241, 238, 230, 0.62);
   font-family: 'Space Mono', ui-monospace, monospace;
   font-size: 7px;
   font-style: normal;
@@ -712,7 +712,7 @@ html[data-theme="dark"] ::selection {
 
 .reading-shelf-note {
   padding-bottom: 1.2rem;
-  color: rgba(241, 238, 230, 0.45);
+  color: rgba(241, 238, 230, 0.65);
   font-size: 11px;
   line-height: 1.65;
 }
