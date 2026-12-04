@@ -8,6 +8,8 @@
 
 FolioFind is a marketplace for second-hand books where every listing describes a specific copy: its edition, condition, price, and the seller's note about the book in their hands. Signed-in readers keep a private three-shelf Reading Room, sellers list and manage their own copies, and an admin ledger keeps the catalogue in view. Part of [Furqan Khan's portfolio](https://furqankhan.dev).
 
+The landing page treats the shop as a physical place: the Reading Room is a three-shelf cabinet, and new arrivals sit upright on a book cart that scrolls sideways.
+
 **Live:** https://foliofind.furqankhan.dev · **Source:** https://github.com/fk219/FolioFind · **Case study:** https://furqankhan.dev
 
 ## What it is
