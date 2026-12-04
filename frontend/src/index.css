@@ -494,3 +494,507 @@ html[data-theme="dark"] .bg-white {
 html[data-theme="dark"] ::selection {
   background: rgba(216, 173, 100, 0.28);
 }
+
+/* ---------------------------------------------------------------- */
+/* The physical shelf: Reading Room and the book cart                */
+/* ---------------------------------------------------------------- */
+
+.book-ticker {
+  overflow: hidden;
+  border-top: 1px solid rgba(241, 238, 230, 0.18);
+  border-bottom: 1px solid rgba(241, 238, 230, 0.18);
+  background: #211712;
+  color: var(--paper);
+}
+
+.book-ticker-track {
+  display: flex;
+  width: max-content;
+  animation: book-marquee 38s linear infinite;
+}
+
+.book-ticker-track > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.1rem;
+  padding: 0.7rem 0;
+  font-family: 'Space Mono', ui-monospace, monospace;
+  font-size: 9px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.book-ticker-track i {
+  margin-inline: 1rem;
+  font-style: normal;
+  color: var(--brass);
+}
+
+.reading-room-section {
+  padding: clamp(4.5rem, 8vw, 7.5rem) 0;
+  background: #2a1d17;
+  color: var(--paper);
+}
+
+.reading-room-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.55fr);
+  gap: clamp(2rem, 5vw, 5rem);
+  align-items: end;
+}
+
+.reading-room-head .eyebrow {
+  color: rgba(241, 238, 230, 0.45);
+}
+
+.reading-room-head h2 {
+  margin-top: 1rem;
+  font-size: clamp(2.8rem, 5.4vw, 5rem);
+  font-weight: 300;
+  line-height: 0.9;
+  letter-spacing: -0.045em;
+  color: var(--paper);
+}
+
+.reading-room-head h2 em {
+  display: block;
+  font-style: italic;
+  color: var(--brass);
+}
+
+.reading-room-intro p {
+  max-width: 24rem;
+  color: rgba(241, 238, 230, 0.6);
+  font-size: 0.9rem;
+  line-height: 1.7;
+}
+
+.reading-room-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 1.5rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid rgba(241, 238, 230, 0.35);
+  color: var(--paper);
+  font-family: 'Space Mono', ui-monospace, monospace;
+  font-size: 9px;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+.reading-room-link svg {
+  width: 0.8rem;
+  height: 0.8rem;
+}
+
+.reading-room-link:hover {
+  color: var(--brass);
+  border-color: var(--brass);
+}
+
+.reading-cabinet {
+  margin-top: clamp(2.5rem, 5vw, 4rem);
+  border: 1px solid rgba(241, 238, 230, 0.18);
+  background: #211712;
+}
+
+.reading-cabinet-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.9rem 1.4rem;
+  border-bottom: 1px solid rgba(241, 238, 230, 0.12);
+  color: rgba(241, 238, 230, 0.45);
+  font-family: 'Space Mono', ui-monospace, monospace;
+  font-size: 8px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.reading-cabinet-top span:first-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.reading-cabinet-top svg {
+  width: 0.8rem;
+  height: 0.8rem;
+}
+
+.reading-shelf {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(9rem, 0.55fr) minmax(0, 1.5fr) minmax(11rem, 0.65fr);
+  gap: clamp(1rem, 3vw, 2.5rem);
+  align-items: end;
+  padding: clamp(1.4rem, 3vw, 2.2rem) clamp(1rem, 2.5vw, 2rem) 0;
+  border-bottom: 1px solid rgba(241, 238, 230, 0.1);
+}
+
+.reading-shelf:last-of-type {
+  border-bottom: 0;
+}
+
+.reading-shelf-label {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 1.2rem;
+}
+
+.reading-shelf-label > span {
+  color: var(--brass);
+  font-family: 'Space Mono', ui-monospace, monospace;
+  font-size: 8px;
+  letter-spacing: 0.14em;
+}
+
+.reading-shelf-label strong {
+  margin-top: 0.55rem;
+  color: var(--paper);
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: clamp(1.4rem, 2vw, 1.9rem);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.reading-shelf-label em {
+  margin-top: 0.35rem;
+  color: rgba(241, 238, 230, 0.4);
+  font-family: 'Space Mono', ui-monospace, monospace;
+  font-size: 7px;
+  font-style: normal;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.reading-shelf-books {
+  position: relative;
+  display: flex;
+  min-height: clamp(10rem, 16vw, 14rem);
+  align-items: flex-end;
+  gap: 0.55rem;
+  overflow-x: auto;
+  padding: 0 0.5rem 0.9rem;
+  scrollbar-width: thin;
+}
+
+.reading-shelf-books::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 0.7rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.09);
+  background: #33251d;
+  box-shadow: 0 7px 14px rgba(0, 0, 0, 0.25);
+}
+
+.reading-shelf-books .spine {
+  flex: none;
+  z-index: 1;
+}
+
+.reading-shelf-empty {
+  align-self: center;
+  margin: auto;
+  color: rgba(241, 238, 230, 0.3);
+  font-family: 'Space Mono', ui-monospace, monospace;
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.reading-shelf-note {
+  padding-bottom: 1.2rem;
+  color: rgba(241, 238, 230, 0.45);
+  font-size: 11px;
+  line-height: 1.65;
+}
+
+.reading-cabinet-add {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 1.2rem 1.4rem 1.4rem;
+  color: rgba(241, 238, 230, 0.55);
+  font-family: 'Space Mono', ui-monospace, monospace;
+  font-size: 8px;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+.reading-cabinet-add svg {
+  width: 0.75rem;
+  height: 0.75rem;
+}
+
+.reading-cabinet-add:hover {
+  color: var(--brass);
+}
+
+.reading-spine-skeleton {
+  display: block;
+  width: 2.4rem;
+  height: 11rem;
+  background: rgba(241, 238, 230, 0.08);
+  animation: book-shimmer 1.6s ease-in-out infinite;
+}
+
+.reading-cabinet-skeleton .reading-shelf {
+  border-bottom: 1px solid rgba(241, 238, 230, 0.1);
+}
+
+/* Book cart ------------------------------------------------------- */
+
+.book-cart-wrap {
+  position: relative;
+  margin-top: clamp(2.5rem, 5vw, 3.5rem);
+}
+
+.book-cart {
+  display: flex;
+  gap: clamp(1.5rem, 3vw, 2.75rem);
+  overflow-x: auto;
+  padding: 2.5rem 0.5rem 1.1rem;
+  scrollbar-width: thin;
+  scrollbar-color: var(--brass) transparent;
+}
+
+.cart-book {
+  flex: 0 0 clamp(12.5rem, 18vw, 15.5rem);
+  transform: rotate(var(--cart-tilt, 0deg));
+  transform-origin: bottom center;
+  transition: transform 260ms var(--ease-out);
+}
+
+.cart-book:hover {
+  transform: rotate(0deg) translateY(-0.5rem);
+}
+
+.cart-book-cover {
+  position: relative;
+  display: flex;
+  height: clamp(17rem, 26vw, 21rem);
+  align-items: center;
+  justify-content: center;
+  padding: 1.4rem;
+  border: 1px solid var(--line);
+  background: #efe6d2;
+  box-shadow: 0 16px 28px rgba(30, 26, 22, 0.18);
+}
+
+.cart-book-cover img,
+.cart-book-cover > div {
+  max-height: 100%;
+}
+
+.cart-book-price {
+  position: absolute;
+  top: 1rem;
+  right: -0.7rem;
+  padding: 0.3rem 0.55rem;
+  border: 1px solid rgba(30, 26, 22, 0.2);
+  background: var(--paper);
+  color: var(--ink);
+  font-family: 'Space Mono', ui-monospace, monospace;
+  font-size: 10px;
+  letter-spacing: 0.02em;
+  transform: rotate(3deg);
+  box-shadow: 2px 3px 0 rgba(30, 26, 22, 0.1);
+}
+
+.cart-book-info {
+  padding-top: 0.9rem;
+}
+
+.cart-book-condition {
+  color: var(--brass);
+  font-family: 'Space Mono', ui-monospace, monospace;
+  font-size: 8px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.cart-book-info h3 {
+  margin-top: 0.4rem;
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: clamp(1.35rem, 1.8vw, 1.65rem);
+  font-weight: 400;
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+}
+
+.cart-book-info h3 a:hover {
+  color: var(--oxblood);
+}
+
+.cart-book-info p {
+  margin-top: 0.2rem;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.cart-book-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 0.65rem;
+  color: var(--oxblood);
+  font-family: 'Space Mono', ui-monospace, monospace;
+  font-size: 8px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.cart-book-link svg {
+  width: 0.7rem;
+  height: 0.7rem;
+}
+
+.book-cart-rail {
+  height: 0.9rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+  background: #33251d;
+  box-shadow: 0 8px 16px rgba(30, 26, 22, 0.2);
+}
+
+.cart-book--skeleton {
+  transform: none;
+  animation: book-shimmer 1.6s ease-in-out infinite;
+}
+
+.cart-book--skeleton .cart-book-cover {
+  background: var(--parchment);
+  box-shadow: none;
+}
+
+.cart-book--skeleton .cart-book-info {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.cart-book--skeleton .cart-book-info span {
+  height: 0.7rem;
+  background: var(--parchment);
+}
+
+.cart-book--skeleton .cart-book-info span:nth-child(2) {
+  width: 70%;
+  height: 1.2rem;
+}
+
+.cart-book--skeleton .cart-book-info span:last-child {
+  width: 45%;
+}
+
+@keyframes book-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes book-shimmer {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+
+@media (max-width: 1024px) {
+  .reading-room-head {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+
+  .reading-room-intro p {
+    max-width: 34rem;
+  }
+
+  .reading-shelf {
+    grid-template-columns: minmax(7.5rem, 0.5fr) minmax(0, 1.4fr);
+  }
+
+  .reading-shelf-note {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .reading-room-section {
+    padding: 4rem 0;
+  }
+
+  .reading-cabinet-top {
+    padding: 0.8rem 1rem;
+  }
+
+  .reading-shelf {
+    grid-template-columns: 1fr;
+    gap: 0.4rem;
+    padding: 1.2rem 1rem 0;
+  }
+
+  .reading-shelf-label {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 0.6rem;
+    padding-bottom: 0;
+  }
+
+  .reading-shelf-label strong {
+    margin-top: 0;
+  }
+
+  .reading-shelf-label em {
+    margin-top: 0;
+    margin-left: auto;
+  }
+
+  .reading-shelf-books {
+    min-height: 9rem;
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  .reading-shelf-books .spine {
+    --spine-height: 8.5rem !important;
+  }
+
+  .reading-shelf-books::after {
+    height: 0.55rem;
+  }
+
+  .reading-cabinet-add {
+    margin: 1rem;
+  }
+
+  .cart-book {
+    flex-basis: 11.5rem;
+    transform: none;
+  }
+
+  .cart-book-cover {
+    height: 15.5rem;
+    padding: 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .book-ticker-track,
+  .reading-spine-skeleton,
+  .cart-book--skeleton {
+    animation: none;
+  }
+}

@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { FaArrowRight, FaBookOpen, FaPlus } from 'react-icons/fa6';
 import { listBooks } from '../../api/books';
-import BookCard from '../../components/BookCard';
 import BookCover from '../../components/BookCover';
 
 const spinePalettes = [
@@ -29,21 +28,27 @@ const shelfSteps = [
   }
 ];
 
-function ShelfSpines({ books }) {
+function Shelf({ label, index, books, note }) {
   return (
-    <div className="overflow-x-auto pb-2">
-      <div className="flex min-w-max items-end gap-2 px-3 sm:gap-3 sm:px-6">
-        {books.slice(0, 7).map((book, index) => {
-          const palette = spinePalettes[index % spinePalettes.length];
-          const height = Math.min(13, Math.max(8.5, (book.pages || 280) / 46));
+    <div className="reading-shelf">
+      <div className="reading-shelf-label">
+        <span>{String(index).padStart(2, '0')}</span>
+        <strong>{label}</strong>
+        <em>{books.length} copies</em>
+      </div>
+
+      <div className="reading-shelf-books">
+        {books.map((book, bookIndex) => {
+          const palette = spinePalettes[(index + bookIndex) % spinePalettes.length];
+          const height = Math.min(12.5, Math.max(8.5, (book.pages || 280) / 48));
           return (
             <Link
               key={book._id}
-              to={book ? `/book/${book._id}` : '/shop'}
+              to={`/book/${book._id}`}
               className="spine"
               style={{
                 '--spine-height': `${height}rem`,
-                '--spine-width': index % 3 === 0 ? '2.6rem' : '2.25rem',
+                '--spine-width': bookIndex % 3 === 0 ? '2.7rem' : '2.3rem',
                 backgroundColor: palette.bg,
                 color: palette.text
               }}
@@ -53,15 +58,46 @@ function ShelfSpines({ books }) {
             </Link>
           );
         })}
-        <Link
-          to="/reading-room"
-          className="flex h-[9.5rem] w-10 flex-col items-center justify-center border border-dashed border-paper/30 text-paper/50 transition-colors hover:border-paper/70 hover:text-paper"
-          aria-label="Open your reading room"
-        >
-          <FaPlus className="h-3 w-3" aria-hidden="true" />
-        </Link>
+        {books.length === 0 && <span className="reading-shelf-empty">This shelf is waiting.</span>}
       </div>
-      <div className="shelf-plank" />
+
+      <p className="reading-shelf-note">{note}</p>
+      <div className="reading-shelf-plank" aria-hidden="true" />
+    </div>
+  );
+}
+
+function BookCart({ books }) {
+  return (
+    <div className="book-cart-wrap">
+      <div className="book-cart">
+        {books.map((book, index) => (
+          <article className="cart-book" key={book._id} style={{ '--cart-tilt': index % 2 === 0 ? '-0.8deg' : '0.6deg' }}>
+            <Link to={`/book/${book._id}`} className="cart-book-cover" aria-label={`View ${book.bookTitle}`}>
+              <BookCover
+                title={book.bookTitle}
+                author={book.authorName}
+                src={book.imageURL}
+                eager={index < 2}
+              />
+              {book.price != null && (
+                <span className="cart-book-price">${Number(book.price).toFixed(2)}</span>
+              )}
+            </Link>
+            <div className="cart-book-info">
+              <span className="cart-book-condition">{book.condition || 'Copy details'}</span>
+              <h3>
+                <Link to={`/book/${book._id}`}>{book.bookTitle}</Link>
+              </h3>
+              <p>{book.authorName}</p>
+              <Link to={`/book/${book._id}`} className="cart-book-link">
+                Read the copy <FaArrowRight aria-hidden="true" />
+              </Link>
+            </div>
+          </article>
+        ))}
+      </div>
+      <div className="book-cart-rail" aria-hidden="true" />
     </div>
   );
 }
@@ -100,6 +136,11 @@ export const Home = () => {
   const heroBooks = [...featured, ...books.filter((book) => !featured.includes(book))].slice(0, 3);
   const sample = books[0];
   const newArrivals = books.slice(0, 4);
+  const shelfGroups = [
+    { label: 'Want to read', books: books.slice(0, 3), note: shelfSteps[0].body },
+    { label: 'Reading', books: books.slice(3, 6), note: shelfSteps[1].body },
+    { label: 'Finished', books: books.slice(6, 9), note: shelfSteps[2].body }
+  ];
 
   return (
     <div className="bg-paper">
@@ -174,56 +215,80 @@ export const Home = () => {
         </div>
       </section>
 
-      <section className="border-y border-line bg-[#2A1D17] py-16 text-paper lg:py-20" aria-labelledby="shelf-title">
-        <div className="container-bookshop grid gap-12 lg:grid-cols-12 lg:gap-16">
-          <div className="min-w-0 lg:col-span-5">
-            <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-paper/40">The signature shelf</p>
-            <h2 id="shelf-title" className="mt-4 max-w-[11ch] font-display text-[clamp(2.8rem,5vw,4.8rem)] font-light leading-[0.92] tracking-[-0.04em]">
-              A reading room, not a wishlist.
-            </h2>
-            <p className="mt-6 max-w-sm text-base leading-relaxed text-paper/60">
-              Put a book on one of three shelves: want to read, reading, or finished. Your shelf is
-              stored with your account and comes back when you do.
-            </p>
-            <Link to="/reading-room" className="mt-7 inline-flex min-h-11 items-center gap-2 border border-paper/25 px-5 py-3 font-mono text-[10px] uppercase tracking-[0.14em] text-paper transition-colors hover:bg-paper hover:text-ink">
-              Open your reading room
-              <FaArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-            </Link>
+      <div className="book-ticker" aria-hidden="true">
+        <div className="book-ticker-track">
+          {Array.from({ length: 2 }).map((_, group) => (
+            <span key={group}>
+              Want to read <i>✳</i> Reading <i>✳</i> Finished <i>✳</i> Pass a book on <i>✳</i>
+              Every copy is named <i>✳</i>
+            </span>
+          ))}
+        </div>
+      </div>
+
+      <section className="reading-room-section" aria-labelledby="shelf-title">
+        <div className="container-bookshop">
+          <div className="reading-room-head">
+            <div>
+              <p className="eyebrow">The signature shelf</p>
+              <h2 id="shelf-title">
+                A reading room,
+                <em>not a wishlist.</em>
+              </h2>
+            </div>
+            <div className="reading-room-intro">
+              <p>
+                Put a book on one of three shelves: want to read, reading, or finished. Your shelf
+                is stored with your account and comes back when you do.
+              </p>
+              <Link to="/reading-room" className="reading-room-link">
+                Open your reading room <FaArrowRight aria-hidden="true" />
+              </Link>
+            </div>
           </div>
 
-          <div className="min-w-0 lg:col-span-6 lg:col-start-7">
-            <div className="border border-paper/15 bg-[#211712] p-5 sm:p-7">
-              <div className="flex items-center justify-between border-b border-paper/10 pb-4">
-                <span className="flex items-center gap-2 font-mono text-[9px] uppercase tracking-[0.14em] text-paper/50">
-                  <FaBookOpen className="h-3.5 w-3.5" aria-hidden="true" />
-                  This month’s shelf
-                </span>
-                <span className="font-mono text-[9px] uppercase tracking-[0.14em] text-paper/35">
-                  {books.length ? `${books.length} copies` : 'Loading'}
-                </span>
-              </div>
-              <div className="pt-6">
-                {books.length > 0 ? (
-                  <ShelfSpines books={books} />
-                ) : (
-                  <div className="flex items-end gap-2 px-3 pb-0">
-                    {Array.from({ length: 7 }).map((_, index) => (
-                      <div key={index} className="h-36 w-9 animate-pulse bg-paper/10" />
-                    ))}
-                  </div>
-                )}
-              </div>
-              <div className="mt-6 grid gap-5 border-t border-paper/10 pt-5 sm:grid-cols-3">
-                {shelfSteps.map((step, index) => (
-                  <div key={step.title}>
-                    <p className="font-mono text-[9px] uppercase tracking-[0.12em] text-brass">
-                      {String(index + 1).padStart(2, '0')} / {step.title}
-                    </p>
-                    <p className="mt-2 text-xs leading-relaxed text-paper/55">{step.body}</p>
+          <div className="reading-cabinet">
+            <div className="reading-cabinet-top">
+              <span>
+                <FaBookOpen aria-hidden="true" /> This month’s shelf
+              </span>
+              <span>{books.length ? `${books.length} copies` : 'Loading'}</span>
+            </div>
+
+            {loading ? (
+              <div className="reading-cabinet-skeleton" aria-label="Loading the reading room">
+                {Array.from({ length: 3 }).map((_, index) => (
+                  <div key={index} className="reading-shelf">
+                    <div className="reading-shelf-label">
+                      <span>0{index + 1}</span>
+                      <strong>{shelfGroups[index].label}</strong>
+                      <em>Loading</em>
+                    </div>
+                    <div className="reading-shelf-books">
+                      {Array.from({ length: 3 }).map((__, bookIndex) => (
+                        <span key={bookIndex} className="reading-spine-skeleton" />
+                      ))}
+                    </div>
+                    <p className="reading-shelf-note">{shelfGroups[index].note}</p>
+                    <div className="reading-shelf-plank" />
                   </div>
                 ))}
               </div>
-            </div>
+            ) : (
+              shelfGroups.map((group, index) => (
+                <Shelf
+                  key={group.label}
+                  label={group.label}
+                  index={index + 1}
+                  books={group.books}
+                  note={group.note}
+                />
+              ))
+            )}
+
+            <Link to="/reading-room" className="reading-cabinet-add">
+              <FaPlus aria-hidden="true" /> Add a copy to your shelf
+            </Link>
           </div>
         </div>
       </section>
@@ -252,23 +317,23 @@ export const Home = () => {
             </button>
           </div>
         ) : loading ? (
-          <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {Array.from({ length: 4 }).map((_, index) => (
-              <div key={index} className="border border-line bg-white/60">
-                <div className="aspect-[4/5] animate-pulse bg-parchment" />
-                <div className="space-y-3 p-5">
-                  <div className="h-4 w-2/3 animate-pulse bg-parchment" />
-                  <div className="h-3 w-1/2 animate-pulse bg-parchment" />
+          <div className="book-cart-wrap book-cart-wrap--loading" aria-label="Loading new arrivals">
+            <div className="book-cart">
+              {Array.from({ length: 4 }).map((_, index) => (
+                <div key={index} className="cart-book cart-book--skeleton">
+                  <div className="cart-book-cover" />
+                  <div className="cart-book-info">
+                    <span />
+                    <span />
+                    <span />
+                  </div>
                 </div>
-              </div>
-            ))}
+              ))}
+            </div>
+            <div className="book-cart-rail" aria-hidden="true" />
           </div>
         ) : (
-          <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {newArrivals.map((book, index) => (
-              <BookCard key={book._id} book={book} priority={index < 2} />
-            ))}
-          </div>
+          <BookCart books={newArrivals} />
         )}
       </section>
 
