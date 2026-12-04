@@ -3,6 +3,7 @@ async function ensureIndexes(collections) {
     collections.books.createIndex({ status: 1, category: 1, createdAt: -1 }),
     collections.books.createIndex({ sellerId: 1, createdAt: -1 }),
     collections.books.createIndex({ status: 1, price: 1 }),
+    collections.books.createIndex({ status: 1, reservationExpiresAt: 1 }),
     collections.inquiries.createIndex({ sellerId: 1, createdAt: -1 }),
     collections.orders.createIndex({ buyerId: 1, createdAt: -1 }),
     collections.orders.createIndex({ sellerId: 1, createdAt: -1 }),

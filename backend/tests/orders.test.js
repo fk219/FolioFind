@@ -181,4 +181,48 @@ describe("orders", () => {
       .set("Authorization", `Bearer ${sign(seller)}`);
     expect(removed.status).toBe(409);
   });
+
+  test("a reserved copy carries an expiry and the sweeper cancels the pending order", async () => {
+    const bookId = await seedBook();
+    const created = await createOrder(bookId);
+    expect(created.status).toBe(201);
+
+    const reserved = await collections.books.findOne({ _id: bookId });
+    expect(reserved.reservationExpiresAt).toBeInstanceOf(Date);
+
+    await collections.books.updateOne(
+      { _id: bookId },
+      { $set: { reservationExpiresAt: new Date(Date.now() - 1000) } }
+    );
+
+    const { expireReservations } = require("../src/controllers/ordersController");
+    const released = await expireReservations(collections);
+    expect(released).toBe(1);
+
+    const book = await collections.books.findOne({ _id: bookId });
+    expect(book.status).toBe("available");
+    expect(book.reservationExpiresAt).toBeUndefined();
+
+    const order = await collections.orders.findOne({ bookId });
+    expect(order.status).toBe("cancelled");
+  });
+
+  test("a paid order is not removed by the expiry sweeper", async () => {
+    const bookId = await seedBook();
+    const created = await createOrder(bookId);
+    await request(app)
+      .post(`/api/orders/${created.body.order.id}/pay`)
+      .set("Authorization", `Bearer ${sign(seller)}`)
+      .send({});
+
+    await collections.books.updateOne(
+      { _id: bookId },
+      { $set: { reservationExpiresAt: new Date(Date.now() - 1000) } }
+    );
+    const { expireReservations } = require("../src/controllers/ordersController");
+    await expireReservations(collections);
+
+    const book = await collections.books.findOne({ _id: bookId });
+    expect(book.status).toBe("sold");
+  });
 });

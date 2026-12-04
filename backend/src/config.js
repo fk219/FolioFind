@@ -22,5 +22,6 @@ module.exports = {
   jwtSecret: getEnv("JWT_SECRET", nodeEnv === "test" ? "test_secret" : ""),
   jwtExpiresIn: getEnv("JWT_EXPIRES_IN", "7d"),
   adminEmail: getEnv("ADMIN_EMAIL", ""),
-  adminPassword: getEnv("ADMIN_PASSWORD", "")
+  adminPassword: getEnv("ADMIN_PASSWORD", ""),
+  reservationTtlMinutes: getNumber("RESERVATION_TTL_MINUTES", 30)
 };

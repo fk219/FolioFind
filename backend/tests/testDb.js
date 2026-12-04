@@ -24,7 +24,8 @@ async function createTestDb() {
     books: db.collection("Books"),
     users: db.collection("users"),
     inquiries: db.collection("inquiries"),
-    orders: db.collection("orders")
+    orders: db.collection("orders"),
+    client
   };
 
   const { ensureIndexes } = require("../src/db/indexes");

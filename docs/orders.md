@@ -117,13 +117,12 @@ copy returns to the shop.
 
 - **No card payment.** "Paid" is a seller/admin action that records the transition;
   there is no Stripe or Razorpay integration in this project.
-- **No automatic reservation expiry.** A pending order holds the copy until someone
-  cancels, pays, or refunds it. A production marketplace would add a timeout sweep
-  and a `system` actor in the history.
-- **Two writes, no transaction.** Order status and book status are updated
-  separately. A process crash between them can leave an inconsistent pair. The
-  writes are conditional and retry-safe, but a real deployment should use a
-  replica-set transaction or a reconciliation job.
+- **Reservations expire.** A pending order holds the copy for `RESERVATION_TTL_MINUTES`
+  (default 30). A server sweeper releases the copy and cancels the pending order with a
+  `system` actor in the history.
+- **Transactions on replica sets.** Order and copy updates run in one MongoDB
+  transaction when the deployment supports it. Standalone test servers fall back to the
+  same conditional writes, so the write order remains retry-safe.
 - **No shipping carrier integration.** Shipping is stored as entered; there is no
   label purchase or tracking number.
 - **No refunds through a payment provider.** The refund action only moves local

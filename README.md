@@ -1,4 +1,4 @@
-# FolioFind
+﻿# FolioFind
 
 > A used-book marketplace where the copy on the shelf is the product.
 
@@ -10,7 +10,7 @@ FolioFind is a marketplace for second-hand books where every listing describes a
 
 The landing page treats the shop as a physical place: the Reading Room is a three-shelf cabinet, and new arrivals sit upright on a book cart that scrolls sideways.
 
-**Live:** https://foliofind.furqankhan.dev · **Source:** https://github.com/fk219/FolioFind · **Case study:** https://furqankhan.dev
+**Live:** https://foliofind.furqankhan.dev Â· **Source:** https://github.com/fk219/FolioFind Â· **Case study:** https://furqankhan.dev
 
 ## What it is
 
@@ -64,7 +64,7 @@ The Reading Room renders those shelves as book spines on dark wood, then lists t
 | Validation | Zod 4 | Registration, login, book create/patch, status changes, enquiries, shelf updates, and order checkout/actions. |
 | Auth | JWT Bearer tokens, bcryptjs | Seven-day tokens by default, hashed passwords, and a role check for admin routes. |
 | Security | Helmet with CSP, single-origin CORS, express-rate-limit | Security headers, one allowed browser origin, and 50 auth requests per 15 minutes per IP. |
-| API tests | Jest 29, Supertest, `mongodb-memory-server` | 54 tests across auth, catalogue, admin statistics, the shelf, and the order lifecycle. |
+| API tests | Jest 29, Supertest, `mongodb-memory-server` | 56 tests across auth, catalogue, admin statistics, the shelf, and the order lifecycle. |
 | Web tests | Vitest, Testing Library, jsdom | Auth provider and admin route-guard tests. |
 | Browser tests | Playwright | Two end-to-end order flows against a disposable API and database. |
 | Build and hosting | Vite build, Node copy script, Render, Vercel, MongoDB Atlas, GitHub Actions | The frontend build is copied into `backend/public`; Render can serve the whole app, while Vercel proxies `/api` to it. |
@@ -241,12 +241,12 @@ All seeded books, sellers, and condition notes are demo data. Do not enter perso
 ## Tests
 
 ```bash
-npm test --prefix backend          # 54 API tests
+npm test --prefix backend          # 56 API tests
 npm test --prefix frontend         # 5 web tests
 npm run test:e2e --prefix frontend # 2 Playwright order flows
 ```
 
-- **API:** `jest --runInBand`, 54 tests across auth, catalogue, admin statistics, the shelf, and orders. Each suite starts its own `mongodb-memory-server`; set `TEST_MONGO_URI` to use a CI service instead. The unique order index is created in the test database, so replay and double-submit protection are tested against the real constraint.
+- **API:** `jest --runInBand`, 56 tests across auth, catalogue, admin statistics, the shelf, and orders. Each suite starts its own `mongodb-memory-server`; set `TEST_MONGO_URI` to use a CI service instead. The unique order index is created in the test database, so replay and double-submit protection are tested against the real constraint.
 - **Web:** `vitest run`, 5 tests: one for the auth provider and four for the admin route guard.
 - **Browser:** `playwright test`, 2 flows. The config starts a disposable API on port 5055 and the Vite app on 5173. One flow buys a copy as the demo reader, signs in as the demo admin to mark it paid and fulfilled, then verifies the reader sees it. The other cancels an order and checks the copy returns to the shop.
 
@@ -274,8 +274,8 @@ The order tests specifically cover the inventory race: two buyers calling `POST 
 ## Limits and notes
 
 - **No card payments.** Checkout records an order and reserves the copy; "paid" is a seller/admin action, not a Stripe or Razorpay charge. There is no card form, receipt, payout, or provider refund.
-- **Reservations do not expire.** A pending order holds its copy until a buyer, seller, or admin cancels it, or the seller marks it paid. A production marketplace needs a timeout sweep and a system actor in the order history.
-- **Two writes per transition.** Order state and book state are updated separately, without a replica-set transaction. A crash between them can leave an inconsistent pair; the writes are conditional, so a retry or manual reconciliation can fix it. The alternative is documented in `docs/orders.md`.
+- **Reservations expire.** A pending order holds its copy for `RESERVATION_TTL_MINUTES` (default 30). A server sweeper releases expired copies and cancels the pending order with a `system` history entry.
+- **Transitions use a transaction when the deployment supports one.** Atlas and any replica set wrap the order update and book update in a MongoDB transaction. A standalone local test database falls back to the same conditional writes, which is why the tests use a disposable server.
 - **Demo admin is public.** The seeded `admin@example.com` account is intentionally reachable from the login page and can edit the demo catalogue. Do not put real inventory or personal data in this database.
 - **Shipping is a form, not a carrier integration.** The address is stored and shown to the seller; there is no label, tracking number, or delivery estimate.
 - **Auth scope.** The JWT lives in `localStorage`, lasts seven days by default, and has no refresh, revocation, email verification, password reset, or account deletion. Treat it as a portfolio implementation, not a hardened marketplace.
