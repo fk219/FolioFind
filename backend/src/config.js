@@ -23,5 +23,12 @@ module.exports = {
   jwtExpiresIn: getEnv("JWT_EXPIRES_IN", "7d"),
   adminEmail: getEnv("ADMIN_EMAIL", ""),
   adminPassword: getEnv("ADMIN_PASSWORD", ""),
-  reservationTtlMinutes: getNumber("RESERVATION_TTL_MINUTES", 30)
+  reservationTtlMinutes: getNumber("RESERVATION_TTL_MINUTES", 30),
+  mailMode: getEnv("MAIL_MODE", "log"),
+  resendApiKey: getEnv("RESEND_API_KEY", ""),
+  emailFrom: getEnv("EMAIL_FROM", "no-reply@furqankhan.dev"),
+  frontendUrl: getEnv("FRONTEND_URL", "http://localhost:5173").replace(/\/$/, ""),
+  verifyTokenTtlMinutes: getNumber("VERIFY_TOKEN_TTL_MINUTES", 60),
+  resetTokenTtlMinutes: getNumber("RESET_TOKEN_TTL_MINUTES", 30),
+  requireEmailVerification: getEnv("REQUIRE_EMAIL_VERIFICATION", "false") === "true"
 };

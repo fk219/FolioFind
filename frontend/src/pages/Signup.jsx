@@ -34,8 +34,12 @@ export default function Signup() {
 
     setLoading(true)
     try {
-      await createUser(form.email.trim(), form.password, form.fullName.trim())
-      navigate(from, { replace: true })
+      const result = await createUser(form.email.trim(), form.password, form.fullName.trim())
+      if (result?.requiresVerification) {
+        navigate(`/verify-email?sent=1&email=${encodeURIComponent(form.email.trim())}`, { replace: true })
+      } else {
+        navigate(from, { replace: true })
+      }
     } catch (error) {
       setErrorMessage(error.message || 'Signup failed. Please try again.')
     } finally {

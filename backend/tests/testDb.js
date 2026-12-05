@@ -1,6 +1,9 @@
 const { MongoClient } = require("mongodb");
 const { MongoMemoryServer } = require("mongodb-memory-server");
 
+process.env.MONGOMS_STARTUP_TIMEOUT =
+  process.env.MONGOMS_STARTUP_TIMEOUT || "120000";
+
 async function createTestDb() {
   // Tests always use a disposable database. An explicit TEST_MONGO_URI can
   // point at a CI service, but the default is an in-process MongoDB so a

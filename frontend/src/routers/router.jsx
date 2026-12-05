@@ -14,6 +14,15 @@ const MyListings = lazy(() => import("../pages/MyListings"));
 const Orders = lazy(() => import("../pages/Orders"));
 const Login = lazy(() => import("../pages/Login"));
 const Signup = lazy(() => import("../pages/Signup"));
+const ForgotPassword = lazy(() =>
+  import("../pages/AccountRecovery").then((module) => ({ default: module.ForgotPassword }))
+);
+const ResetPassword = lazy(() =>
+  import("../pages/AccountRecovery").then((module) => ({ default: module.ResetPassword }))
+);
+const VerifyEmail = lazy(() =>
+  import("../pages/AccountRecovery").then((module) => ({ default: module.VerifyEmail }))
+);
 const Logout = lazy(() => import("../pages/Logout"));
 const ErrorPage = lazy(() => import("../pages/shared/ErrorPage"));
 const About = lazy(() => import("../pages/about/About"));
@@ -56,6 +65,9 @@ const router = createBrowserRouter([
   },
   { path: "login", element: <Lazy><Login /></Lazy> },
   { path: "/create-user", element: <Lazy><Signup /></Lazy> },
+  { path: "/forgot-password", element: <Lazy><ForgotPassword /></Lazy> },
+  { path: "/reset-password", element: <Lazy><ResetPassword /></Lazy> },
+  { path: "/verify-email", element: <Lazy><VerifyEmail /></Lazy> },
   { path: "/logout", element: <Lazy><Logout /></Lazy> }
 ]);
 

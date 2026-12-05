@@ -21,22 +21,34 @@ export default function AuthProvider({ children }) {
 
   async function login(email, password) {
     setLoading(true);
-    const res = await authApi.login({ email, password });
-    localStorage.setItem(TOKEN_KEY, res.token);
-    setToken(res.token);
-    await refreshMe(res.token);
-    setLoading(false);
-    return res;
+    try {
+      const res = await authApi.login({ email, password });
+      localStorage.setItem(TOKEN_KEY, res.token);
+      setToken(res.token);
+      await refreshMe(res.token);
+      return res;
+    } finally {
+      setLoading(false);
+    }
   }
 
   async function createUser(email, password, fullName) {
     setLoading(true);
-    const res = await authApi.register({ email, password, fullName });
-    localStorage.setItem(TOKEN_KEY, res.token);
-    setToken(res.token);
-    await refreshMe(res.token);
-    setLoading(false);
-    return res;
+    try {
+      const res = await authApi.register({ email, password, fullName });
+      if (res.token) {
+        localStorage.setItem(TOKEN_KEY, res.token);
+        setToken(res.token);
+        await refreshMe(res.token);
+      } else {
+        localStorage.removeItem(TOKEN_KEY);
+        setToken("");
+        setUser(null);
+      }
+      return res;
+    } finally {
+      setLoading(false);
+    }
   }
 
   function logOut() {

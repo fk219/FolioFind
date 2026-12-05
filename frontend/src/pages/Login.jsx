@@ -23,6 +23,7 @@ const DEMO_ACCOUNTS = [
 
 export default function Login() {
   const [errorMessage, setErrorMessage] = useState('')
+  const [unverifiedEmail, setUnverifiedEmail] = useState('')
   const [loading, setLoading] = useState(false)
   const [demoLoading, setDemoLoading] = useState('')
   const [showPassword, setShowPassword] = useState(false)
@@ -36,11 +37,15 @@ export default function Login() {
     event.preventDefault()
     setLoading(true)
     setErrorMessage('')
+    setUnverifiedEmail('')
     const form = event.target
     try {
       await login(form.email.value.trim(), form.password.value)
       navigate(from, { replace: true })
     } catch (error) {
+      if (error.data?.code === 'EMAIL_NOT_VERIFIED') {
+        setUnverifiedEmail(form.email.value.trim())
+      }
       setErrorMessage(error.message || 'Invalid email or password')
     } finally {
       setLoading(false)
@@ -107,9 +112,27 @@ export default function Login() {
           </div>
         </div>
 
+        <div className="flex justify-end">
+          <Link to="/forgot-password" className="font-mono text-[9px] uppercase tracking-[0.12em] text-muted transition-colors hover:text-ink">
+            Forgot password?
+          </Link>
+        </div>
+
         {errorMessage && (
           <p className="border border-oxblood/30 bg-oxblood/5 px-4 py-3 text-sm text-oxblood" role="alert">
             {errorMessage}
+          </p>
+        )}
+
+        {unverifiedEmail && (
+          <p className="text-sm text-muted">
+            <Link
+              to={`/verify-email?sent=1&email=${encodeURIComponent(unverifiedEmail)}`}
+              className="link-line font-medium text-oxblood"
+            >
+              Resend or check the verification email
+            </Link>
+            .
           </p>
         )}
 

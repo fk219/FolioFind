@@ -1,559 +1,165 @@
-# 📡 FolioFind API Documentation
+# FolioFind API
 
-**Base URL:** `http://localhost:5000` (development) or `https://your-api.vercel.app` (production)
+Base URL: `http://localhost:5000` in development, or the deployed Render origin. All request and response bodies are JSON.
 
-**API Version:** v1.0  
-**Authentication:** JWT Bearer Token  
-**Content-Type:** application/json
-
----
-
-## Table of Contents
-
-1. [Authentication](#authentication)
-2. [Error Responses](#error-responses)
-3. [Authorization Endpoints](#authorization-endpoints)
-4. [Books Endpoints](#books-endpoints)
-5. [Rate Limiting](#rate-limiting)
-6. [Examples](#examples)
-
----
+The unit of inventory is the **copy**, not the title. A book document is one physical copy with its own condition, edition, price, and seller.
 
 ## Authentication
 
-All protected endpoints require a JWT token in the `Authorization` header:
+Send the JWT as a bearer token:
 
 ```
-Authorization: Bearer <your-jwt-token>
+Authorization: Bearer <token>
 ```
 
-### JWT Token Structure
+Tokens contain `sub`, `email`, `role`, `fullName`, and `tv` (the account token version). Changing the password increments `tv`, so old tokens stop working.
+
+### Register
+
+`POST /api/auth/register`
 
 ```json
 {
-  "sub": "user-id-string",
-  "email": "user@example.com",
-  "role": "user|admin",
-  "iat": 1234567890,
-  "exp": 1234654290
+  "email": "reader@example.com",
+  "password": "at-least-8-characters",
+  "fullName": "Reader Name"
 }
 ```
 
-**Token Expiry:** 7 days (configurable via `JWT_EXPIRES_IN`)
+Creates the account, sends a verification link, and returns a token unless `REQUIRE_EMAIL_VERIFICATION=true`. With verification required, the response has `requiresVerification: true` and no token.
 
----
+### Login
 
-## Error Responses
+`POST /api/auth/login`
 
-### Standard Error Format
+```json
+{ "email": "reader@example.com", "password": "at-least-8-characters" }
+```
+
+Returns `{ token, user }`. An unverified account returns `403` with `code: "EMAIL_NOT_VERIFIED"` when verification is required.
+
+### Verify email
+
+`GET /api/auth/verify-email?token=<token>`
+
+Marks the address verified and consumes the link. A used or expired link returns `400`.
+
+### Resend verification
+
+`POST /api/auth/resend-verification`
+
+```json
+{ "email": "reader@example.com" }
+```
+
+Always returns `202` with a generic message, whether or not the account exists. A new link invalidates the previous one.
+
+### Forgot password
+
+`POST /api/auth/forgot-password`
+
+```json
+{ "email": "reader@example.com" }
+```
+
+Always returns `202` with a generic message. The link expires in `RESET_TOKEN_TTL_MINUTES` (default 30).
+
+### Reset password
+
+`POST /api/auth/reset-password`
+
+```json
+{ "token": "<reset-token>", "newPassword": "at-least-8-characters" }
+```
+
+Consumes the link, updates the password hash, marks the email verified, and increments the token version so existing sessions are rejected.
+
+### Current user
+
+`GET /api/auth/me`
+
+Requires a bearer token. Returns the current user from the database and rejects a token whose `tv` no longer matches.
+
+## Catalogue
+
+Public reads return only copies with `status: "available"`.
+
+- `GET /api/books` — filters: `q`, `category`, `minPrice`, `maxPrice`, `sort` (`newest`, `price-asc`, `price-desc`, `title`), `page`, `limit` (max 100).
+- `GET /api/books/:id` — one copy.
+- `POST /api/books` — signed-in seller creates a copy. Required fields: `bookTitle`, `authorName`, `category`, `bookDescription`, `price`, `condition` (`New`, `Like New`, `Good`, `Acceptable`). Optional: `imageURL`, `bookPDFURL`, `conditionNote`, `edition`, `publishedYear`, `pages`, `isbn`.
+- `PATCH /api/books/:id` — seller or admin updates a copy.
+- `PATCH /api/books/:id/status` — seller or admin changes `status` (`available`, `sold`, `pending`, `reserved`). A copy with an open order cannot be relisted or deleted.
+- `DELETE /api/books/:id` — seller or admin deletes an unreserved copy.
+- `GET /api/books/mine` — the signed-in seller's listings.
+- `POST /api/books/:id/inquiry` — signed-in buyer sends `{ "message": "10-500 characters" }`.
+- `GET /api/books/inquiries/mine` — enquiries on the seller's copies.
+- `GET /api/books/stats` — admin catalogue totals and category counts.
+
+## Reading Room
+
+All routes require a token.
+
+- `GET /api/shelf` — the three shelves and their entries.
+- `PUT /api/shelf/:bookId` — `{ "status": "want-to-read" | "reading" | "finished", "note": "optional, max 280" }`.
+- `DELETE /api/shelf/:bookId` — remove a copy from the shelf.
+
+## Orders
+
+The copy is reserved by a conditional update. Only the request that moves `Books.status` from `available` to `reserved` may insert the order.
+
+All routes require a token.
+
+- `POST /api/orders` — create an order:
 
 ```json
 {
+  "bookId": "<copy-id>",
+  "idempotencyKey": "client-generated-8-to-128-characters",
+  "shippingName": "Reader",
+  "shippingAddress": "12 Shelf Street",
+  "shippingCity": "Lahore",
+  "shippingPostalCode": "54000",
+  "shippingCountry": "PK",
+  "shippingPhone": "optional",
+  "note": "optional"
+}
+```
+
+A replay with the same buyer and key returns the same order with `idempotentReplay: true`.
+
+- `GET /api/orders/mine` — purchases.
+- `GET /api/orders/seller` — sales.
+- `GET /api/orders/:id` — buyer, seller, or admin.
+- `POST /api/orders/:id/pay` — seller or admin: `pending` to `paid`.
+- `POST /api/orders/:id/fulfill` — seller or admin: `paid` to `fulfilled`.
+- `POST /api/orders/:id/cancel` — buyer, seller, or admin: `pending` to `cancelled`; the copy returns to `available`.
+- `POST /api/orders/:id/refund` — seller or admin: `paid` or `fulfilled` to `refunded`; the copy returns to `available`.
+
+Order and copy updates run in one MongoDB transaction when the deployment is a replica set. A standalone server falls back to conditional writes. Full state machine and race notes: [orders.md](orders.md).
+
+## Errors
+
+```json
+{
+  "success": false,
   "statusCode": 400,
-  "error": "BAD_REQUEST",
-  "message": "Invalid email format"
+  "error": "REQUEST_ERROR",
+  "code": "EMAIL_NOT_VERIFIED",
+  "message": "Verify your email before signing in"
 }
 ```
 
-### Common Error Codes
+`code` is present only when a route sets a specific machine-readable reason. Auth routes are limited to 50 requests per 15 minutes per IP outside tests; `GET /api/auth/me` is exempt.
 
-| Status Code | Error | Description |
-|------------|-------|-------------|
-| 400 | `BAD_REQUEST` | Invalid input or malformed request |
-| 401 | `UNAUTHORIZED` | Missing or invalid JWT token |
-| 403 | `FORBIDDEN` | User lacks required permissions (admin-only) |
-| 404 | `NOT_FOUND` | Resource not found |
-| 409 | `CONFLICT` | Email already in use |
-| 500 | `INTERNAL_ERROR` | Server error |
+In production, resend-verification and forgot-password return `503` with `code: "MAIL_NOT_CONFIGURED"` when `MAIL_MODE` is not `resend` or `RESEND_API_KEY` is empty. Register does the same only when `REQUIRE_EMAIL_VERIFICATION=true`. Development and tests keep the log fallback so links can be followed from the console.
 
----
+Under `NODE_ENV=test`, register, resend-verification, and forgot-password include `devVerificationToken` or `devResetToken` so the Playwright suite can follow a link without a mailbox. Those fields are never returned outside the test environment.
 
-## Authorization Endpoints
-
-### Register User
-
-Creates a new regular user account.
-
-```
-POST /api/auth/register
-```
-
-**Request Body:**
-```json
-{
-  "email": "user@example.com",
-  "password": "SecurePassword123!"
-}
-```
-
-**Validation Rules:**
-- Email must be valid and unique
-- Password must be at least 6 characters
-- Password and email are required
-
-**Success Response (201):**
-```json
-{
-  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
-  "user": {
-    "_id": "507f1f77bcf86cd799439011",
-    "email": "user@example.com",
-    "role": "user"
-  }
-}
-```
-
-**Error Response (400):**
-```json
-{
-  "statusCode": 400,
-  "error": "VALIDATION_ERROR",
-  "message": "Invalid email format"
-}
-```
-
-**Error Response (409):**
-```json
-{
-  "statusCode": 409,
-  "error": "CONFLICT",
-  "message": "Email already in use"
-}
-```
-
----
-
-### Login User
-
-Authenticates a user and returns a JWT token.
-
-```
-POST /api/auth/login
-```
-
-**Request Body:**
-```json
-{
-  "email": "user@example.com",
-  "password": "SecurePassword123!"
-}
-```
-
-**Success Response (200):**
-```json
-{
-  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
-  "user": {
-    "_id": "507f1f77bcf86cd799439011",
-    "email": "user@example.com",
-    "role": "user"
-  }
-}
-```
-
-**Error Response (401):**
-```json
-{
-  "statusCode": 401,
-  "error": "UNAUTHORIZED",
-  "message": "Invalid email or password"
-}
-```
-
----
-
-### Get Current User
-
-Returns the authenticated user's profile information.
-
-```
-GET /api/auth/me
-```
-
-**Required Headers:**
-```
-Authorization: Bearer <your-jwt-token>
-```
-
-**Success Response (200):**
-```json
-{
-  "_id": "507f1f77bcf86cd799439011",
-  "email": "user@example.com",
-  "role": "user",
-  "createdAt": "2026-05-09T10:30:00.000Z"
-}
-```
-
-**Error Response (401):**
-```json
-{
-  "statusCode": 401,
-  "error": "UNAUTHORIZED",
-  "message": "Invalid or expired token"
-}
-```
-
----
-
-## Books Endpoints
-
-### Get All Books
-
-Retrieves a paginated list of all books. Public endpoint (no authentication required).
-
-```
-GET /api/books?category=fiction&page=1&limit=10
-```
-
-**Query Parameters (Optional):**
-- `category` (string): Filter by book category
-- `page` (number): Page number (default: 1)
-- `limit` (number): Items per page (default: 10)
-- `sort` (string): Sort field (default: createdAt)
-- `order` (string): Sort order - `asc` or `desc` (default: desc)
-
-**Success Response (200):**
-```json
-{
-  "books": [
-    {
-      "_id": "507f1f77bcf86cd799439011",
-      "title": "The Great Gatsby",
-      "author": "F. Scott Fitzgerald",
-      "category": "fiction",
-      "description": "A classic American novel...",
-      "price": 12.99,
-      "image": "https://example.com/image.jpg",
-      "createdAt": "2026-05-09T10:30:00.000Z"
-    }
-  ],
-  "total": 42,
-  "page": 1,
-  "pages": 5
-}
-```
-
----
-
-### Get Book by ID
-
-Retrieves detailed information about a specific book. Public endpoint.
-
-```
-GET /api/books/:id
-```
-
-**Path Parameters:**
-- `id` (string): MongoDB ObjectId of the book
-
-**Success Response (200):**
-```json
-{
-  "_id": "507f1f77bcf86cd799439011",
-  "title": "The Great Gatsby",
-  "author": "F. Scott Fitzgerald",
-  "category": "fiction",
-  "description": "A classic American novel set in the Jazz Age...",
-  "price": 12.99,
-  "image": "https://example.com/image.jpg",
-  "createdAt": "2026-05-09T10:30:00.000Z"
-}
-```
-
-**Error Response (404):**
-```json
-{
-  "statusCode": 404,
-  "error": "NOT_FOUND",
-  "message": "Book not found"
-}
-```
-
----
-
-### Create Book
-
-Creates a new book. **Admin-only endpoint.**
-
-```
-POST /api/books
-```
-
-**Required Headers:**
-```
-Authorization: Bearer <admin-jwt-token>
-Content-Type: application/json
-```
-
-**Request Body:**
-```json
-{
-  "title": "The Great Gatsby",
-  "author": "F. Scott Fitzgerald",
-  "category": "fiction",
-  "description": "A classic American novel set in the Jazz Age...",
-  "price": 12.99,
-  "image": "https://example.com/image.jpg"
-}
-```
-
-**Validation Rules:**
-- All fields are required
-- Title and author must be non-empty strings
-- Price must be a positive number
-- Image must be a valid URL
-
-**Success Response (201):**
-```json
-{
-  "_id": "507f1f77bcf86cd799439012",
-  "title": "The Great Gatsby",
-  "author": "F. Scott Fitzgerald",
-  "category": "fiction",
-  "description": "A classic American novel set in the Jazz Age...",
-  "price": 12.99,
-  "image": "https://example.com/image.jpg",
-  "createdAt": "2026-05-09T10:35:00.000Z"
-}
-```
-
-**Error Response (401):**
-```json
-{
-  "statusCode": 401,
-  "error": "UNAUTHORIZED",
-  "message": "Authentication required"
-}
-```
-
-**Error Response (403):**
-```json
-{
-  "statusCode": 403,
-  "error": "FORBIDDEN",
-  "message": "Admin access required"
-}
-```
-
----
-
-### Update Book
-
-Updates an existing book. **Admin-only endpoint.**
-
-```
-PATCH /api/books/:id
-```
-
-**Required Headers:**
-```
-Authorization: Bearer <admin-jwt-token>
-Content-Type: application/json
-```
-
-**Path Parameters:**
-- `id` (string): MongoDB ObjectId of the book
-
-**Request Body (any fields to update):**
-```json
-{
-  "title": "The Great Gatsby (Revised Edition)",
-  "price": 14.99
-}
-```
-
-**Success Response (200):**
-```json
-{
-  "_id": "507f1f77bcf86cd799439011",
-  "title": "The Great Gatsby (Revised Edition)",
-  "author": "F. Scott Fitzgerald",
-  "category": "fiction",
-  "description": "A classic American novel set in the Jazz Age...",
-  "price": 14.99,
-  "image": "https://example.com/image.jpg",
-  "createdAt": "2026-05-09T10:30:00.000Z",
-  "updatedAt": "2026-05-09T10:40:00.000Z"
-}
-```
-
-**Error Response (404):**
-```json
-{
-  "statusCode": 404,
-  "error": "NOT_FOUND",
-  "message": "Book not found"
-}
-```
-
----
-
-### Delete Book
-
-Deletes a book. **Admin-only endpoint.**
-
-```
-DELETE /api/books/:id
-```
-
-**Required Headers:**
-```
-Authorization: Bearer <admin-jwt-token>
-```
-
-**Path Parameters:**
-- `id` (string): MongoDB ObjectId of the book
-
-**Success Response (200):**
-```json
-{
-  "message": "Book deleted successfully",
-  "id": "507f1f77bcf86cd799439011"
-}
-```
-
-**Error Response (404):**
-```json
-{
-  "statusCode": 404,
-  "error": "NOT_FOUND",
-  "message": "Book not found"
-}
-```
-
----
-
-## Rate Limiting
-
-The API implements rate limiting on authentication endpoints:
-
-- **Auth Endpoints**: 50 requests per 15 minutes
-- **Other Endpoints**: No limit (subject to change)
-
-**Rate Limit Headers:**
-```
-X-RateLimit-Limit: 50
-X-RateLimit-Remaining: 49
-X-RateLimit-Reset: 1620000000
-```
-
-**Error Response (429):**
-```json
-{
-  "statusCode": 429,
-  "error": "TOO_MANY_REQUESTS",
-  "message": "Too many requests, please try again later"
-}
-```
-
----
-
-## Examples
-
-### Example: Complete User Flow
-
-#### 1. Register a New User
+## Scripts
 
 ```bash
-curl -X POST http://localhost:5000/api/auth/register \
-  -H "Content-Type: application/json" \
-  -d '{
-    "email": "user@example.com",
-    "password": "SecurePassword123!"
-  }'
+cd backend
+npm test          # Jest + Supertest + mongodb-memory-server
+npm run lint
+npm start
 ```
-
-Response:
-```json
-{
-  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
-  "user": {
-    "_id": "507f1f77bcf86cd799439011",
-    "email": "user@example.com",
-    "role": "user"
-  }
-}
-```
-
-#### 2. Browse Books
-
-```bash
-curl http://localhost:5000/api/books?category=fiction&limit=5
-```
-
-Response: (List of books)
-
-#### 3. Get Specific Book
-
-```bash
-curl http://localhost:5000/api/books/507f1f77bcf86cd799439011
-```
-
-#### 4. Admin: Create New Book
-
-```bash
-curl -X POST http://localhost:5000/api/books \
-  -H "Content-Type: application/json" \
-  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." \
-  -d '{
-    "title": "New Book Title",
-    "author": "Author Name",
-    "category": "fiction",
-    "description": "Book description here",
-    "price": 19.99,
-    "image": "https://example.com/book.jpg"
-  }'
-```
-
-#### 5. Admin: Update Book
-
-```bash
-curl -X PATCH http://localhost:5000/api/books/507f1f77bcf86cd799439011 \
-  -H "Content-Type: application/json" \
-  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." \
-  -d '{
-    "price": 24.99
-  }'
-```
-
-#### 6. Admin: Delete Book
-
-```bash
-curl -X DELETE http://localhost:5000/api/books/507f1f77bcf86cd799439011 \
-  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
-```
-
----
-
-## Status Codes Reference
-
-| Code | Meaning | Use Case |
-|------|---------|----------|
-| 200 | OK | Successful GET, PATCH, DELETE |
-| 201 | Created | Successful POST (resource created) |
-| 400 | Bad Request | Invalid input validation failed |
-| 401 | Unauthorized | Missing/invalid JWT token |
-| 403 | Forbidden | Authenticated but lacking permissions |
-| 404 | Not Found | Resource doesn't exist |
-| 409 | Conflict | Email already registered |
-| 429 | Too Many Requests | Rate limit exceeded |
-| 500 | Internal Server Error | Server-side error |
-
----
-
-## Best Practices
-
-1. **Store JWT Safely**: Store tokens in secure HTTP-only cookies or secure localStorage
-2. **Handle Token Expiry**: Implement refresh token logic when token expires
-3. **Validate Input**: Always validate input on client before sending to API
-4. **Use HTTPS**: Always use HTTPS in production
-5. **Secure Passwords**: Never send passwords in plain text (always over HTTPS)
-6. **Error Handling**: Implement proper error handling in your client
-7. **Rate Limiting**: Respect rate limits; implement exponential backoff for retries
-
----
-
-**Last Updated:** May 9, 2026  
-**API Version:** v1.0  
-**Status:** Production Ready ✅

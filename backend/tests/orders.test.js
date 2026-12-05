@@ -63,6 +63,18 @@ beforeAll(async () => {
   const db = await createTestDb();
   collections = db.collections;
   cleanup = db.cleanup;
+  await collections.users.insertMany(
+    [buyer, other, seller, admin].map((user) => ({
+      _id: user._id,
+      email: user.email,
+      fullName: user.fullName,
+      role: user.role,
+      passwordHash: "hash",
+      emailVerified: true,
+      tokenVersion: 0,
+      createdAt: new Date()
+    }))
+  );
   app = createApp({ collections });
 });
 

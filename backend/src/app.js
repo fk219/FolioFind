@@ -36,7 +36,15 @@ function createApp({ collections }) {
   const publicPath = path.resolve(__dirname, "..", "public");
   app.use(express.static(publicPath));
 
-  const authLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 50 });
+  app.locals.collections = collections;
+
+  const authLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 50,
+    skip: (req) =>
+      process.env.NODE_ENV === "test" ||
+      (req.method === "GET" && req.path === "/me")
+  });
   app.use("/api/auth", authLimiter);
 
   app.use("/api/auth", require("./routes/auth")(collections));

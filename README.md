@@ -41,7 +41,7 @@ The Reading Room renders those shelves as book spines on dark wood, then lists t
 - **Ordered checkout.** A buyer claims one specific copy with a shipping address and an idempotency key. The copy is reserved while the order is pending, then marked sold on payment and returned to the shelf on cancellation or refund. The Orders desk has separate Purchases and Sales tabs for the four transitions.
 - **Listing management.** Mark a copy sold to remove it from the public shelves, relist it, or delete it with an inline confirmation. A reserved copy cannot be deleted or relisted while an order is open.
 - **Admin ledger.** Catalogue totals, category spread, recent additions, an inventory table, upload, edit, and delete, protected by an admin route guard.
-- **Accounts and demo entry.** Register, sign in, and sign out with JWT auth. The login page offers one-click demo reader and demo admin access.
+- **Accounts and recovery.** Register, verify an email, sign in, reset a password, and sign out with JWT auth. Password resets revoke existing sessions through the account token version.
 - **Cover handling.** Bundled local covers under `/covers/*`, with a typographic fallback when an image is missing or fails to load.
 
 ## Screens
@@ -64,9 +64,9 @@ The Reading Room renders those shelves as book spines on dark wood, then lists t
 | Validation | Zod 4 | Registration, login, book create/patch, status changes, enquiries, shelf updates, and order checkout/actions. |
 | Auth | JWT Bearer tokens, bcryptjs | Seven-day tokens by default, hashed passwords, and a role check for admin routes. |
 | Security | Helmet with CSP, single-origin CORS, express-rate-limit | Security headers, one allowed browser origin, and 50 auth requests per 15 minutes per IP. |
-| API tests | Jest 29, Supertest, `mongodb-memory-server` | 56 tests across auth, catalogue, admin statistics, the shelf, and the order lifecycle. |
+| API tests | Jest 29, Supertest, `mongodb-memory-server` | 64 tests across auth, verification, password reset, catalogue, admin statistics, the shelf, and the order lifecycle. |
 | Web tests | Vitest, Testing Library, jsdom | Auth provider and admin route-guard tests. |
-| Browser tests | Playwright | Two end-to-end order flows against a disposable API and database. |
+| Browser tests | Playwright | Four end-to-end flows covering the order lifecycle, password reset, and email verification against a disposable API and database. |
 | Build and hosting | Vite build, Node copy script, Render, Vercel, MongoDB Atlas, GitHub Actions | The frontend build is copied into `backend/public`; Render can serve the whole app, while Vercel proxies `/api` to it. |
 
 ## Architecture
@@ -82,7 +82,7 @@ Browser (React SPA, JWT in localStorage)
    |  fetch /api/* with Authorization: Bearer
    v
 Express API
-   |-- /api/auth    register, login, me
+   |-- /api/auth    register, login, verify, reset, me
    |-- /api/books   catalogue, seller listings, enquiries, admin stats
    |-- /api/shelf   Reading Room
    |-- /api/orders  claim a copy, purchase/sales lists, transitions
@@ -166,6 +166,13 @@ cp backend/.env.example backend/.env
 | `ADMIN_PASSWORD` | For admin seed | Password for the seeded administrator. |
 | `DEMO_READER_EMAIL` | No | Demo reader email. Defaults to `reader@foliofind.example`. |
 | `DEMO_READER_PASSWORD` | No | Demo reader password. Defaults to `FolioFind123!`. |
+| `FRONTEND_URL` | For email | Public web origin used in verification and reset links. |
+| `MAIL_MODE` | No | `log` prints links; `resend` sends through Resend. |
+| `RESEND_API_KEY` | For email | Resend key used by verification and reset mail. |
+| `EMAIL_FROM` | No | Sender address. Defaults to `no-reply@furqankhan.dev`. |
+| `VERIFY_TOKEN_TTL_MINUTES` | No | Verification link lifetime. Defaults to 60. |
+| `RESET_TOKEN_TTL_MINUTES` | No | Reset link lifetime. Defaults to 30. |
+| `REQUIRE_EMAIL_VERIFICATION` | No | `true` blocks login until the email is verified. |
 
 Create `frontend/.env` from `frontend/.env.example`:
 
@@ -192,7 +199,7 @@ npm run build
 npm run start:backend
 ```
 
-`npm run build` builds the React app and copies `frontend/dist` into `backend/public`. The Express server then serves the compiled app and the API from one origin. The health path is `/api/books`.
+`npm run build` builds the React app and copies `frontend/dist` into `backend/public`. The Express server then serves the compiled app and the API from one origin. The health path is `/health`.
 
 ### Demo access
 
@@ -215,6 +222,10 @@ All seeded books, sellers, and condition notes are demo data. Do not enter perso
 |---|---|---|
 | `POST` | `/api/auth/register` | Create a reader account. Password length is 8 to 128 characters. |
 | `POST` | `/api/auth/login` | Sign in and receive a JWT. |
+| `GET` | `/api/auth/verify-email?token=` | Verify an email link. |
+| `POST` | `/api/auth/resend-verification` | Send a new verification link without revealing whether the account exists. |
+| `POST` | `/api/auth/forgot-password` | Send a reset link without revealing whether the account exists. |
+| `POST` | `/api/auth/reset-password` | Set a new password, consume the link, and revoke old sessions. |
 | `GET` | `/api/auth/me` | Return the authenticated user. |
 | `GET` | `/api/books` | Public catalogue. Supports `q`, `category`, `minPrice`, `maxPrice`, `sort`, `page`, and `limit`; returns only available copies. |
 | `GET` | `/api/books/stats` | Admin-only catalogue totals and category counts. |
@@ -241,14 +252,14 @@ All seeded books, sellers, and condition notes are demo data. Do not enter perso
 ## Tests
 
 ```bash
-npm test --prefix backend          # 56 API tests
+npm test --prefix backend          # 64 API tests
 npm test --prefix frontend         # 5 web tests
-npm run test:e2e --prefix frontend # 2 Playwright order flows
+npm run test:e2e --prefix frontend # 4 Playwright browser flows
 ```
 
-- **API:** `jest --runInBand`, 56 tests across auth, catalogue, admin statistics, the shelf, and orders. Each suite starts its own `mongodb-memory-server`; set `TEST_MONGO_URI` to use a CI service instead. The unique order index is created in the test database, so replay and double-submit protection are tested against the real constraint.
+- **API:** `jest --runInBand`, 64 tests across auth, email verification, password reset, catalogue, admin statistics, the shelf, and orders. Each suite starts its own `mongodb-memory-server`; set `TEST_MONGO_URI` to use a CI service instead. The unique order index is created in the test database, so replay and double-submit protection are tested against the real constraint.
 - **Web:** `vitest run`, 5 tests: one for the auth provider and four for the admin route guard.
-- **Browser:** `playwright test`, 2 flows. The config starts a disposable API on port 5055 and the Vite app on 5173. One flow buys a copy as the demo reader, signs in as the demo admin to mark it paid and fulfilled, then verifies the reader sees it. The other cancels an order and checks the copy returns to the shop.
+- **Browser:** `playwright test`, 4 flows. The config starts a disposable API on port 5055 and the Vite app on 5173. The order flows buy a copy as the demo reader, sign in as the demo admin to mark it paid and fulfilled, and verify the reader sees it; the second cancels an order and checks the copy returns to the shop. The recovery flows request a reset link and sign in with the new password, then open a verification link.
 
 The order tests specifically cover the inventory race: two buyers calling `POST /api/orders` for the same copy produce exactly one 201 and one 409, with one order document and a reserved copy.
 
@@ -261,11 +272,12 @@ The order tests specifically cover the inventory race: two buyers calling `POST 
 | Reserved copies leave the shop | `list` filters `status: "available"`; order tests assert the flip |
 | Buyers cannot read or pay other orders | Ownership/role assertions in the order tests |
 | The full lifecycle works through the UI | `frontend/e2e/orders.spec.js` |
+| Reset revokes old sessions and verification is single-use | Auth tests in `backend/tests/auth.test.js`; browser flows in `frontend/e2e/recovery.spec.js` |
 
 ## Deployment
 
 - **Render:** `render.yaml` defines one Node web service named `foliofind` on the free plan in Singapore. Build: `npm install --prefix backend && npm install --prefix frontend && npm run build`. Start: `node backend/src/server.js`. Health check: `/health`. The live service is https://foliofind.onrender.com.
-- **Render environment:** `NODE_ENV=production`, `NODE_VERSION=22`, `MONGO_URI`, `JWT_SECRET`, `JWT_EXPIRES_IN=7d`, `ADMIN_EMAIL=admin@example.com`, `ADMIN_PASSWORD`, and `CORS_ORIGIN`.
+- **Render environment:** `NODE_ENV=production`, `NODE_VERSION=22`, `MONGO_URI`, `JWT_SECRET`, `JWT_EXPIRES_IN=7d`, `ADMIN_EMAIL=admin@example.com`, `ADMIN_PASSWORD`, `CORS_ORIGIN`, and the mail variables if recovery email is enabled.
 - **Vercel:** `frontend/vercel.json` proxies `/api/:path*` to `https://foliofind.onrender.com/api/:path*` and rewrites other paths to `index.html`. The Render service also serves the complete app as a same-origin fallback.
 - **Split deployment:** host `frontend/dist` as a static site and set `CORS_ORIGIN` to its exact origin. Covers remain under `/covers/*` in both layouts.
 - **Serverless API option:** `backend/vercel.json` and `backend/index.js` provide a Vercel handler, but the checked-in `render.yaml` and the live setup use Render.
@@ -278,11 +290,11 @@ The order tests specifically cover the inventory race: two buyers calling `POST 
 - **Transitions use a transaction when the deployment supports one.** Atlas and any replica set wrap the order update and book update in a MongoDB transaction. A standalone local test database falls back to the same conditional writes, which is why the tests use a disposable server.
 - **Demo admin is public.** The seeded `admin@example.com` account is intentionally reachable from the login page and can edit the demo catalogue. Do not put real inventory or personal data in this database.
 - **Shipping is a form, not a carrier integration.** The address is stored and shown to the seller; there is no label, tracking number, or delivery estimate.
-- **Auth scope.** The JWT lives in `localStorage`, lasts seven days by default, and has no refresh, revocation, email verification, password reset, or account deletion. Treat it as a portfolio implementation, not a hardened marketplace.
+- **Auth scope.** The JWT lives in `localStorage` and lasts seven days by default. Password reset increments the account token version, so old tokens stop working. There is no refresh-token rotation or account deletion. Treat it as a portfolio implementation, not a hardened marketplace.
 - **Search scope.** Catalogue search matches book title and author name only. It does not search descriptions or condition notes.
 - **Admin creation is one-shot.** `seedAdminIfNeeded` returns if an account with `ADMIN_EMAIL` already exists, so changing `ADMIN_PASSWORD` in the environment does not rotate an existing admin password.
 - **Render cold starts.** The service runs on Render's free plan, so the first request after idle can be slow.
-- **Documentation drift.** `docs/API.md` and `docs/SETUP.md` predate the copy-level model and contain older examples, including an admin-only description of book creation. The route files in `backend/src/routes` and this README are the current reference.
+- **Recovery email is opt-in.** `MAIL_MODE=log` prints verification and reset links to the API log. Set `MAIL_MODE=resend`, `RESEND_API_KEY`, `EMAIL_FROM`, and `FRONTEND_URL` for real delivery. In production the API refuses recovery mail with `503 MAIL_NOT_CONFIGURED` until Resend is configured, rather than claiming a link was sent. The live demo therefore needs those Render variables before email recovery works.
 - **Demo data and cover art.** Cover images are the covers of the named editions, downloaded from OpenLibrary for this portfolio demo. Cover art remains the property of the respective publishers and designers. The listings, sellers, and condition notes are seeded demo data, not real inventory.
 - **No invented social proof.** There are no fake testimonials, ratings, reader counts, or invented shop history.
 

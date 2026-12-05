@@ -6,5 +6,11 @@ module.exports = function errorHandler(err, req, res, _next) {
 
   res
     .status(statusCode)
-    .json({ success: false, statusCode, error, message });
+    .json({
+      success: false,
+      statusCode,
+      error,
+      ...(err?.code ? { code: err.code } : {}),
+      message
+    });
 };
