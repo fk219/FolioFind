@@ -294,7 +294,7 @@ The order tests specifically cover the inventory race: two buyers calling `POST 
 - **Search scope.** Catalogue search matches book title and author name only. It does not search descriptions or condition notes.
 - **Admin creation is one-shot.** `seedAdminIfNeeded` returns if an account with `ADMIN_EMAIL` already exists, so changing `ADMIN_PASSWORD` in the environment does not rotate an existing admin password.
 - **Render cold starts.** The service runs on Render's free plan, so the first request after idle can be slow.
-- **Recovery email is opt-in.** `MAIL_MODE=log` prints verification and reset links to the API log. Set `MAIL_MODE=resend`, `RESEND_API_KEY`, `EMAIL_FROM`, and `FRONTEND_URL` for real delivery. In production the API refuses recovery mail with `503 MAIL_NOT_CONFIGURED` until Resend is configured, rather than claiming a link was sent. The live demo therefore needs those Render variables before email recovery works.
+- **Recovery email uses Resend.** `MAIL_MODE=log` prints verification and reset links to the API log; the deployed API runs with `MAIL_MODE=resend`, a Resend key, `no-reply@furqankhan.dev`, and `FRONTEND_URL`. If the mail variables are missing, production refuses recovery mail with `503 MAIL_NOT_CONFIGURED` rather than claiming a link was sent.
 - **Demo data and cover art.** Cover images are the covers of the named editions, downloaded from OpenLibrary for this portfolio demo. Cover art remains the property of the respective publishers and designers. The listings, sellers, and condition notes are seeded demo data, not real inventory.
 - **No invented social proof.** There are no fake testimonials, ratings, reader counts, or invented shop history.
 
