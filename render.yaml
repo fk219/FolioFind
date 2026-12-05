@@ -24,3 +24,9 @@ services:
         sync: false
       - key: CORS_ORIGIN
         sync: false
+      - key: FRONTEND_URL
+        value: https://foliofind.furqankhan.dev
+      - key: MAIL_MODE
+        value: log
+      - key: REQUIRE_EMAIL_VERIFICATION
+        value: "false"

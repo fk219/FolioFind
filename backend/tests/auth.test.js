@@ -385,6 +385,7 @@ describe("auth", () => {
           .send({ email: "reader@foliofind.example" });
 
         expect(res.status).toBe(503);
+        expect(res.body.error).toBe("SERVICE_UNAVAILABLE");
         expect(res.body.code).toBe("MAIL_NOT_CONFIGURED");
       } finally {
         Object.assign(config, previous);
