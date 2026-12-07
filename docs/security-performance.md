@@ -13,6 +13,7 @@ Scope: catalogue, copy reservation, order lifecycle, reading room, and admin acc
 ## Rate limits and input validation
 
 - Auth routes: 50 requests / 15 minutes per IP outside tests; `GET /api/auth/me` is exempt.
+- Live check: `POST /api/auth/login` returns `x-ratelimit-limit: 50`.
 - Helmet sets security headers; CORS is restricted to the configured origin.
 - Zod schemas validate auth, book, order, and shelf requests; failures normalize to `400`.
 - JSON body parsing uses Express defaults, which cap the body at 100 kB.
