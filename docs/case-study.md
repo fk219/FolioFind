@@ -4,6 +4,15 @@
 
 ![Architecture](architecture.svg)
 
+| Proof | Where |
+|---|---|
+| Live shop | https://foliofind.furqankhan.dev |
+| Live admin | https://foliofind.furqankhan.dev/admin/dashboard |
+| Demo admin | `admin@example.com` / `admin123` |
+| Demo reader | `reader@foliofind.example` / `FolioFind123!` |
+| Tests | 64 API tests + 5 frontend tests + Playwright flows; `cd backend && npm test` |
+| CI | https://github.com/fk219/FolioFind/actions/workflows/ci.yml |
+
 ## Problem
 
 A second-hand bookshop is not a normal catalogue. Every listing is one physical copy with its own condition, price, seller, and reservation state. Two buyers can try to claim the same copy at the same time; a buyer can retry a checkout after a timeout; a seller can list a book that is already reserved. The storefront also needs a reading room and an admin ledger without turning the shop into a generic product grid.
