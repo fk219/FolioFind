@@ -54,6 +54,10 @@ Build output:
 
 Routes are lazy-loaded, so the admin and secondary pages do not ship in the first storefront chunk.
 
+## Cold start
+
+The free-tier API is the cold-start cost: warm LCP is 0.57 s, cold LCP is 4.72 s, while DOMContentLoaded stays at 1.65–1.71 s. Warm the API before a live review; the shop itself does not need a code change for this.
+
 ## Findings
 
 - **No critical authorization or validation gap found** on the reviewed path.
