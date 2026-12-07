@@ -48,11 +48,11 @@ export default function ManageBooks() {
   }
 
   return (
-    <div className="px-5 py-8 sm:px-8 xl:px-12">
+    <div className="folio-page">
       <header className="flex flex-col justify-between gap-6 border-b border-line pb-8 sm:flex-row sm:items-end">
         <div>
           <p className="eyebrow">Shop ledger / Inventory</p>
-          <h1 className="mt-4 font-display text-[clamp(2.4rem,4.6vw,4.2rem)] font-light leading-[0.92] tracking-[-0.04em] text-ink">
+          <h1 className="mt-4 font-display text-[32px] leading-[1.02] tracking-[-0.01em] text-ink sm:text-[38px]">
             Manage the <span className="italic text-oxblood">shelves.</span>
           </h1>
           <p className="mt-3 max-w-lg text-sm leading-relaxed text-muted">
@@ -66,10 +66,10 @@ export default function ManageBooks() {
       </header>
 
       {error && (
-        <p className="mt-6 border border-oxblood/30 bg-oxblood/5 px-4 py-3 text-sm text-oxblood" role="alert">{error}</p>
+        <p className="mt-6 rounded-xl border border-oxblood/30 bg-oxblood/5 px-4 py-3 text-sm text-oxblood" role="alert">{error}</p>
       )}
       {message && (
-        <p className="mt-6 border border-olive/30 bg-olive/5 px-4 py-3 text-sm text-olive" role="status">{message}</p>
+        <p className="mt-6 rounded-xl border border-olive/30 bg-olive/5 px-4 py-3 text-sm text-olive" role="status">{message}</p>
       )}
 
       {loading ? (

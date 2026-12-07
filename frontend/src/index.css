@@ -998,3 +998,224 @@ html[data-theme="dark"] ::selection {
     animation: none;
   }
 }
+
+/* ---------------------------------------------------------------- */
+/* Citrus / Ink shell — scoped to the FolioFind admin dashboard     */
+/* ---------------------------------------------------------------- */
+.admin-shell {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: 'Manrope', system-ui, sans-serif;
+}
+
+.admin-shell h1,
+.admin-shell h2,
+.admin-shell h3,
+.admin-shell h4,
+.admin-shell h5,
+.admin-shell h6,
+.admin-shell .font-display,
+.admin-shell .font-serif {
+  font-family: 'Instrument Serif', Georgia, serif;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+.admin-shell .font-mono,
+.admin-shell .eyebrow {
+  font-family: 'Manrope', system-ui, sans-serif;
+}
+
+.admin-workspace {
+  background: var(--paper);
+  min-width: 0;
+}
+
+@media (min-width: 1024px) {
+  .admin-workspace {
+    border: 1px solid var(--line);
+    border-radius: 28px;
+    box-shadow:
+      0 1px 2px rgba(23, 32, 27, 0.05),
+      0 30px 90px -50px rgba(23, 32, 27, 0.38);
+  }
+}
+
+.folio-topbar {
+  height: 64px;
+  background: color-mix(in srgb, var(--paper) 80%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(1.2);
+  backdrop-filter: blur(18px) saturate(1.2);
+  border-bottom: 1px solid var(--line);
+}
+
+.folio-sidebar {
+  background: #211712;
+  color: var(--paper);
+}
+
+.folio-page {
+  width: min(100%, 88rem);
+  margin-inline: auto;
+  padding: 1rem;
+}
+
+@media (min-width: 640px) {
+  .folio-page {
+    padding: 1.5rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .folio-page {
+    padding: 2rem;
+  }
+}
+
+.admin-shell .btn-primary,
+.admin-shell .btn-secondary,
+.admin-shell .btn-outline {
+  min-height: 36px;
+  border-radius: 12px;
+  padding: 0 16px;
+  font-family: 'Manrope', system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.attention-tile {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #fffdf8;
+  padding: 14px 16px;
+  text-align: left;
+  box-shadow: 0 1px 2px rgba(23, 32, 27, 0.04);
+  transition: border-color 160ms ease, background-color 160ms ease;
+}
+
+.attention-tile:hover {
+  border-color: color-mix(in srgb, var(--brass) 55%, var(--line));
+}
+
+.attention-tile:focus-visible {
+  outline: 2px solid var(--brass);
+  outline-offset: 2px;
+}
+
+.attention-tile__icon {
+  display: flex;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+}
+
+.tone-brass {
+  background: rgba(167, 125, 66, 0.14);
+  color: #7f5a24;
+}
+
+.tone-olive {
+  background: rgba(108, 115, 87, 0.16);
+  color: var(--olive);
+}
+
+.tone-oxblood {
+  background: rgba(39, 76, 61, 0.12);
+  color: var(--oxblood);
+}
+
+.tone-parchment {
+  background: var(--parchment);
+  color: var(--ink);
+}
+
+.attention-tile__chevron {
+  flex-shrink: 0;
+  color: var(--muted);
+  transition: transform 160ms ease;
+}
+
+.attention-tile:hover .attention-tile__chevron {
+  transform: translateX(2px);
+}
+
+.folio-figure {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #fffdf8;
+  padding: 16px;
+  box-shadow: 0 1px 2px rgba(23, 32, 27, 0.04);
+}
+
+.folio-figure dd {
+  font-family: 'Instrument Serif', Georgia, serif;
+}
+
+.folio-panel {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #fffdf8;
+  box-shadow: 0 1px 2px rgba(23, 32, 27, 0.04);
+  overflow: hidden;
+}
+
+.folio-panel__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  border-bottom: 1px solid var(--line);
+  padding: 16px 20px;
+}
+
+.folio-panel__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  transition: color 160ms ease;
+}
+
+.folio-panel__link:hover {
+  color: var(--ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .attention-tile,
+  .attention-tile__chevron,
+  .folio-panel__link {
+    transition: none;
+  }
+}
+
+/* Theme-aware utility overrides inside the admin shell only. */
+.admin-shell .text-ink {
+  color: var(--ink);
+}
+
+.admin-shell .text-muted {
+  color: var(--muted);
+}
+
+.admin-shell .border-line {
+  border-color: var(--line);
+}
+
+.admin-shell .folio-panel__head h2 {
+  font-family: 'Manrope', system-ui, sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}

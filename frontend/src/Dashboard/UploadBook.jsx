@@ -24,10 +24,10 @@ export default function UploadBook() {
   }
 
   return (
-    <div className="px-5 py-8 sm:px-8 xl:px-12">
+    <div className="folio-page">
       <header className="border-b border-line pb-8">
         <p className="eyebrow">Shop ledger / New copy</p>
-        <h1 className="mt-4 font-display text-[clamp(2.4rem,4.6vw,4.2rem)] font-light leading-[0.92] tracking-[-0.04em] text-ink">
+        <h1 className="mt-4 font-display text-[32px] leading-[1.02] tracking-[-0.01em] text-ink sm:text-[38px]">
           Upload a <span className="italic text-oxblood">book.</span>
         </h1>
         <p className="mt-3 max-w-lg text-sm leading-relaxed text-muted">

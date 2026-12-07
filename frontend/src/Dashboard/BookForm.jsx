@@ -79,14 +79,14 @@ export default function BookForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="border border-line bg-white/70 p-5 sm:p-8">
+    <form onSubmit={handleSubmit} className="rounded-2xl border border-line bg-white/70 p-5 sm:p-8">
       {error && (
-        <p className="mb-6 border border-oxblood/30 bg-oxblood/5 px-4 py-3 text-sm text-oxblood" role="alert">
+        <p className="mb-6 rounded-xl border border-oxblood/30 bg-oxblood/5 px-4 py-3 text-sm text-oxblood" role="alert">
           {error}
         </p>
       )}
       {message && (
-        <p className="mb-6 border border-olive/30 bg-olive/5 px-4 py-3 text-sm text-olive" role="status">
+        <p className="mb-6 rounded-xl border border-olive/30 bg-olive/5 px-4 py-3 text-sm text-olive" role="status">
           {message}
         </p>
       )}
