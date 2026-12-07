@@ -8,6 +8,14 @@
 
 FolioFind is a marketplace for second-hand books where every listing describes a specific copy: its edition, condition, price, and the seller's note about the book in their hands. Signed-in readers keep a private three-shelf Reading Room, sellers list and manage their own copies, and an admin ledger keeps the catalogue in view. Part of [Furqan Khan's portfolio](https://furqankhan.dev).
 
+## Review this project
+
+- [Case study](docs/case-study.md): one-copy inventory, the claim/order split, revocation, and trade-offs.
+- [Architecture](docs/architecture.svg): storefront/admin, API, MongoDB, Resend, the sweeper, and indexes.
+- [90-second walkthrough](docs/walkthrough.md): the exact shop and admin demo path.
+- [Security and performance pass](docs/security-performance.md): token-version revocation, rate limits, Zod, indexes, and live LCP.
+- [CI](https://github.com/fk219/FolioFind/actions/workflows/ci.yml): 64 API tests, 5 frontend tests, and the Playwright flows.
+
 The landing page treats the shop as a physical place: the Reading Room is a three-shelf cabinet, and new arrivals sit upright on a book cart that scrolls sideways.
 
 **Live:** https://foliofind.furqankhan.dev Â· **Source:** https://github.com/fk219/FolioFind Â· **Case study:** https://furqankhan.dev

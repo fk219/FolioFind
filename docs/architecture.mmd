@@ -1,0 +1,6 @@
+flowchart LR
+  B[Storefront + admin<br/>React SPA] -->|Bearer JWT| API[Express API]
+  API --> DB[(MongoDB Atlas<br/>indexed collections)]
+  API --> MAIL[Resend<br/>verification + recovery]
+  API --> SWEEP[Reservation sweeper]
+  API --> TX[Transaction helper<br/>replica set or fallback]
