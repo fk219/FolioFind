@@ -1,0 +1,62 @@
+﻿<template>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js"></script>
+  <style>
+    #root { position: absolute; inset: 0; background: #14120e; overflow: hidden; }
+    .mark {
+      position: absolute;
+      left: 110px;
+      top: 372px;
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: 168px;
+      line-height: 1;
+      margin: 0;
+      letter-spacing: -0.02em;
+      color: #f2ecdd;
+    }
+    .rule {
+      position: absolute;
+      left: 116px;
+      top: 606px;
+      width: 132px;
+      height: 2px;
+      background: #c9a86a;
+    }
+    .tag {
+      position: absolute;
+      left: 116px;
+      top: 656px;
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 26px;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: #c9a86a;
+    }
+    .url {
+      position: absolute;
+      left: 116px;
+      top: 742px;
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 28px;
+      letter-spacing: 0.12em;
+      color: rgba(242, 236, 221, 0.55);
+    }
+  </style>
+
+  <div id="root" data-composition-id="s6" data-width="1920" data-height="1080">
+    <h1 id="mark" class="mark">FolioFind</h1>
+    <span id="rule" class="rule" data-layout-ignore></span>
+    <p id="tag" class="tag">The second shelf</p>
+    <p id="url" class="url">foliofind.furqankhan.dev</p>
+
+    <audio id="land" data-start="0.1" data-duration="0.12" data-track-index="8" data-volume="0.55" src="assets/sfx/land.ogg"></audio>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#mark", { opacity: 0, y: 28, filter: "blur(10px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.62, ease: "power4.out" }, 0.08);
+    tl.fromTo("#rule", { opacity: 0, scaleX: 0 }, { opacity: 1, scaleX: 1, duration: 0.42, ease: "power3.out" }, 0.5);
+    tl.fromTo("#tag", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.42, ease: "power3.out" }, 0.62);
+    tl.fromTo("#url", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 1.1);
+    window.__timelines["s6"] = tl;
+  </script>
+</template>

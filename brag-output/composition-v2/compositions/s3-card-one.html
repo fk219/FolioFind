@@ -1,0 +1,28 @@
+<template>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js"></script>
+  <style>
+    #root { position: absolute; inset: 0; background: #1d1a14; overflow: hidden; }
+    .line {
+      position: absolute;
+      left: 110px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: 96px;
+      line-height: 1.16;
+      color: #f2ecdd;
+    }
+    .line em { font-style: italic; color: #c9a86a; }
+  </style>
+
+  <div id="root" data-composition-id="s3" data-width="1920" data-height="1080">
+    <p id="t" class="line">One copy.<br /><em>One condition.</em></p>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#t", { opacity: 0, x: -36 }, { opacity: 1, x: 0, duration: 0.34, ease: "power3.out" }, 0.02);
+    tl.to("#t", { opacity: 0, duration: 0.2, ease: "power2.in" }, 0.62);
+    window.__timelines["s3"] = tl;
+  </script>
+</template>
