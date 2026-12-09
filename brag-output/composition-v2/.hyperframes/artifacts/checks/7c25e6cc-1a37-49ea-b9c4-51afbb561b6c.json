@@ -1,0 +1,377 @@
+{
+  "ok": true,
+  "strict": false,
+  "browserSkipped": false,
+  "lint": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 2,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "video_slot_outlasts_source",
+        "severity": "warning",
+        "message": "Video \"assets/footage/demo-search.mp4\" runs out after 3.5s of its 3.7s slot (source 3.5s, starting 0s in). It holds its final frame for the last 0.2s.",
+        "selector": "#demo",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s2-demo.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Shorten data-duration to 3.5s, add loop, or use a longer source if this final-frame hold is unintended."
+      },
+      {
+        "code": "nested_media_start_basis_ambiguous",
+        "severity": "warning",
+        "message": "<audio id=\"land\"> has data-start=\"0.1\" inside a sub-composition. Nested media timing is local to its composition by default; a nonzero value can be confused with a legacy root-global timestamp.",
+        "selector": "#land",
+        "dataAttributes": {},
+        "sourceFile": "E:\\FKodeLabs\\Portfolio Projects\\FolioFind\\brag-output\\composition-v2\\compositions\\s6-outro.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Keep data-start=\"0.1\" if it is composition-local. If this is a legacy root-global timestamp, add data-hf-media-start-basis=\"global\"; otherwise convert it to local time by subtracting the host start."
+      }
+    ],
+    "filesScanned": 7
+  },
+  "runtime": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": []
+  },
+  "layout": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 3,
+    "findings": [
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 1.156,
+        "selector": "#hero",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": -28.45,
+          "top": -14.9,
+          "right": 1942.62,
+          "bottom": 1093.83,
+          "width": 1971.07,
+          "height": 1108.73
+        },
+        "containerSelector": "#s1 > div:nth-of-type(1) > div:nth-of-type(1)",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1920,
+          "bottom": 1080,
+          "width": 1920,
+          "height": 1080
+        },
+        "overflow": {
+          "left": 28.45,
+          "right": 22.62,
+          "top": 14.9,
+          "bottom": 13.83
+        },
+        "dataAttributes": {
+          "data-hf-render-id": "hero",
+          "data-hf-authored-opacity": ""
+        },
+        "sourceFile": "compositions/s1-hero.html",
+        "bbox": {
+          "x": -28.45,
+          "y": -14.9,
+          "width": 1971.07,
+          "height": 1108.73
+        },
+        "firstSeen": 1.156,
+        "lastSeen": 1.156,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          1.156
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 3.467,
+        "selector": "#demo",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": -87.61,
+          "top": -33.27,
+          "right": 2090.06,
+          "bottom": 1191.66,
+          "width": 2177.66,
+          "height": 1224.94
+        },
+        "containerSelector": "#s2 > div:nth-of-type(1) > div:nth-of-type(1)",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1920,
+          "bottom": 1080,
+          "width": 1920,
+          "height": 1080
+        },
+        "overflow": {
+          "left": 87.61,
+          "right": 170.06,
+          "top": 33.27,
+          "bottom": 111.66
+        },
+        "dataAttributes": {
+          "data-hf-render-id": "demo",
+          "data-start": "0",
+          "data-duration": "3.7",
+          "data-hf-authored-opacity": ""
+        },
+        "sourceFile": "compositions/s2-demo.html",
+        "bbox": {
+          "x": -87.61,
+          "y": -33.27,
+          "width": 2177.66,
+          "height": 1224.94
+        },
+        "firstSeen": 3.467,
+        "lastSeen": 5.778,
+        "occurrences": 2,
+        "heldMs": 0,
+        "times": [
+          3.467,
+          5.778
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 10.4,
+        "selector": "#arrivals",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": -16.13,
+          "top": 7.09,
+          "right": 1936.13,
+          "bottom": 1105.24,
+          "width": 1952.26,
+          "height": 1098.14
+        },
+        "containerSelector": "#s4 > div:nth-of-type(1) > div:nth-of-type(1)",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1920,
+          "bottom": 1080,
+          "width": 1920,
+          "height": 1080
+        },
+        "overflow": {
+          "left": 16.13,
+          "right": 16.13,
+          "bottom": 25.24
+        },
+        "dataAttributes": {
+          "data-hf-render-id": "arrivals",
+          "data-hf-authored-opacity": ""
+        },
+        "sourceFile": "compositions/s4-room.html",
+        "bbox": {
+          "x": -16.13,
+          "y": 7.09,
+          "width": 1952.26,
+          "height": 1098.14
+        },
+        "firstSeen": 10.4,
+        "lastSeen": 10.4,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          10.4
+        ]
+      }
+    ],
+    "duration": 20.8,
+    "samples": [
+      1.156,
+      3.467,
+      5.778,
+      8.089,
+      10.4,
+      12.711,
+      15.022,
+      17.333,
+      19.644
+    ],
+    "transitionSamples": [],
+    "transitionSamplesDropped": 0,
+    "tolerance": 2,
+    "totalIssueCount": 3,
+    "truncated": false,
+    "faceCheck": {
+      "ran": true,
+      "candidates": 0,
+      "faces": 0
+    }
+  },
+  "motion": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": false,
+    "samples": 0
+  },
+  "contrast": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": true,
+    "samples": [
+      1.156,
+      5.778,
+      10.4,
+      15.022,
+      19.644
+    ],
+    "checked": 3,
+    "passed": 3
+  },
+  "craft": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 1,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"One copy. One condition.\" (4 words) is on screen 1.23 s (±0.01 s), under its 1.27 s floor: hold it about 0.5 s + 0.3 s a word (1.70 s here) before it leaves or changes; see references/motion.md.",
+        "text": "One copy. One condition.",
+        "selector": "#t",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s3-card-one.html",
+        "bbox": {
+          "x": 106.24,
+          "y": 515.64,
+          "width": 603.37,
+          "height": 239.36
+        },
+        "time": 7.006,
+        "words": 4,
+        "seconds": 1.23,
+        "floorSeconds": 1.275,
+        "measured": [
+          {
+            "time": 6.726,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 6.85,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 6.975,
+            "opacity": 0.45,
+            "heightPx": 239
+          },
+          {
+            "time": 7.099,
+            "opacity": 0.9,
+            "heightPx": 239
+          },
+          {
+            "time": 7.224,
+            "opacity": 1,
+            "heightPx": 239
+          },
+          {
+            "time": 7.349,
+            "opacity": 1,
+            "heightPx": 239
+          },
+          {
+            "time": 7.473,
+            "opacity": 1,
+            "heightPx": 239
+          },
+          {
+            "time": 7.847,
+            "opacity": 1,
+            "heightPx": 239
+          },
+          {
+            "time": 7.971,
+            "opacity": 1,
+            "heightPx": 239
+          },
+          {
+            "time": 8.096,
+            "opacity": 1,
+            "heightPx": 239
+          },
+          {
+            "time": 8.22,
+            "opacity": 0.66,
+            "heightPx": 239
+          },
+          {
+            "time": 8.345,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 8.469,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 8.594,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      }
+    ],
+    "enabled": true,
+    "step": 0.125,
+    "samples": 167
+  },
+  "audio": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": []
+  },
+  "hdr": {
+    "autoPromotion": null,
+    "inspection": "available"
+  },
+  "snapshots": {
+    "enabled": false,
+    "files": [],
+    "times": [],
+    "findingFiles": []
+  }
+}

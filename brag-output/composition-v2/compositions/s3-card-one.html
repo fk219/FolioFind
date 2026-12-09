@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js"></script>
   <style>
     #root { position: absolute; inset: 0; background: #1d1a14; overflow: hidden; }
@@ -22,7 +22,7 @@
   <script>
     const tl = gsap.timeline({ paused: true });
     tl.fromTo("#t", { opacity: 0, x: -36 }, { opacity: 1, x: 0, duration: 0.34, ease: "power3.out" }, 0.02);
-    tl.to("#t", { opacity: 0, duration: 0.2, ease: "power2.in" }, 0.62);
+    tl.to("#t", { opacity: 0, duration: 0.2, ease: "power2.in" }, 1.16);
     window.__timelines["s3"] = tl;
   </script>
 </template>

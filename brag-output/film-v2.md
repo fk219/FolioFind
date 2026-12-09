@@ -28,3 +28,11 @@ Captured with Playwright at 1920×1080 @2× DPR from https://foliofind.furqankha
 - No caption chips. The product's own type is the type.
 - Cuts, not fades, between shots.
 - Camera moves are motivated: push in to look closer, tilt to read down a list.
+
+## v3 — the product demo
+Added real interaction footage recorded with Playwright (`recordVideo`) at 1080p, with a synthetic cursor so the click is visible:
+
+- **FolioFind** — click the search field, type "gatsby", watch eight copies collapse to one. Trimmed 2.2-7.4s of the capture, 1.2x.
+- **PacketAnalyzer** — press "Analyze demo capture", then a smooth scroll through the decoded results and the application breakdown. Trimmed 6.6-11.0s, 1.1x.
+
+Narration was rewritten to match the on-screen action. The demo beat sits between the hero and the first intertitle, so the film reads: product → product in use → claim → detail → brand.
