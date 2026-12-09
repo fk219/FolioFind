@@ -1,0 +1,945 @@
+{
+  "ok": false,
+  "strict": false,
+  "browserSkipped": false,
+  "lint": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 15,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "timeline_track_too_dense",
+        "severity": "warning",
+        "message": "This HTML file has 5 timed elements. Smaller sub-compositions keep timelines easier to read, iterate on, and diff.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "E:\\FKodeLabs\\Portfolio Projects\\FolioFind\\brag-output\\composition\\compositions\\captions.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move coherent scene groups into smaller .html files and mount them from the parent with data-composition-src so the timeline stays easier to inspect, revise, and validate."
+      },
+      {
+        "code": "nested_media_start_basis_ambiguous",
+        "severity": "warning",
+        "message": "<audio id=\"s1-tick\"> has data-start=\"1.5\" inside a sub-composition. Nested media timing is local to its composition by default; a nonzero value can be confused with a legacy root-global timestamp.",
+        "selector": "#s1-tick",
+        "dataAttributes": {},
+        "sourceFile": "E:\\FKodeLabs\\Portfolio Projects\\FolioFind\\brag-output\\composition\\compositions\\s1-hook.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Keep data-start=\"1.5\" if it is composition-local. If this is a legacy root-global timestamp, add data-hf-media-start-basis=\"global\"; otherwise convert it to local time by subtracting the host start."
+      },
+      {
+        "code": "nested_media_start_basis_ambiguous",
+        "severity": "warning",
+        "message": "<audio id=\"s1-land\"> has data-start=\"1.65\" inside a sub-composition. Nested media timing is local to its composition by default; a nonzero value can be confused with a legacy root-global timestamp.",
+        "selector": "#s1-land",
+        "dataAttributes": {},
+        "sourceFile": "E:\\FKodeLabs\\Portfolio Projects\\FolioFind\\brag-output\\composition\\compositions\\s1-hook.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Keep data-start=\"1.65\" if it is composition-local. If this is a legacy root-global timestamp, add data-hf-media-start-basis=\"global\"; otherwise convert it to local time by subtracting the host start."
+      },
+      {
+        "code": "nested_media_start_basis_ambiguous",
+        "severity": "warning",
+        "message": "<audio id=\"s2-click1\"> has data-start=\"1.55\" inside a sub-composition. Nested media timing is local to its composition by default; a nonzero value can be confused with a legacy root-global timestamp.",
+        "selector": "#s2-click1",
+        "dataAttributes": {},
+        "sourceFile": "E:\\FKodeLabs\\Portfolio Projects\\FolioFind\\brag-output\\composition\\compositions\\s2-shelf.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Keep data-start=\"1.55\" if it is composition-local. If this is a legacy root-global timestamp, add data-hf-media-start-basis=\"global\"; otherwise convert it to local time by subtracting the host start."
+      },
+      {
+        "code": "nested_media_start_basis_ambiguous",
+        "severity": "warning",
+        "message": "<audio id=\"s2-click2\"> has data-start=\"1.7\" inside a sub-composition. Nested media timing is local to its composition by default; a nonzero value can be confused with a legacy root-global timestamp.",
+        "selector": "#s2-click2",
+        "dataAttributes": {},
+        "sourceFile": "E:\\FKodeLabs\\Portfolio Projects\\FolioFind\\brag-output\\composition\\compositions\\s2-shelf.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Keep data-start=\"1.7\" if it is composition-local. If this is a legacy root-global timestamp, add data-hf-media-start-basis=\"global\"; otherwise convert it to local time by subtracting the host start."
+      },
+      {
+        "code": "nested_media_start_basis_ambiguous",
+        "severity": "warning",
+        "message": "<audio id=\"s2-flip\"> has data-start=\"1.95\" inside a sub-composition. Nested media timing is local to its composition by default; a nonzero value can be confused with a legacy root-global timestamp.",
+        "selector": "#s2-flip",
+        "dataAttributes": {},
+        "sourceFile": "E:\\FKodeLabs\\Portfolio Projects\\FolioFind\\brag-output\\composition\\compositions\\s2-shelf.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Keep data-start=\"1.95\" if it is composition-local. If this is a legacy root-global timestamp, add data-hf-media-start-basis=\"global\"; otherwise convert it to local time by subtracting the host start."
+      },
+      {
+        "code": "timeline_track_too_dense",
+        "severity": "warning",
+        "message": "This HTML file has 5 timed elements. Smaller sub-compositions keep timelines easier to read, iterate on, and diff.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "E:\\FKodeLabs\\Portfolio Projects\\FolioFind\\brag-output\\composition\\compositions\\s2-shelf.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move coherent scene groups into smaller .html files and mount them from the parent with data-composition-src so the timeline stays easier to inspect, revise, and validate."
+      },
+      {
+        "code": "nested_media_start_basis_ambiguous",
+        "severity": "warning",
+        "message": "<audio id=\"s3-t1\"> has data-start=\"1.55\" inside a sub-composition. Nested media timing is local to its composition by default; a nonzero value can be confused with a legacy root-global timestamp.",
+        "selector": "#s3-t1",
+        "dataAttributes": {},
+        "sourceFile": "E:\\FKodeLabs\\Portfolio Projects\\FolioFind\\brag-output\\composition\\compositions\\s3-lock.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Keep data-start=\"1.55\" if it is composition-local. If this is a legacy root-global timestamp, add data-hf-media-start-basis=\"global\"; otherwise convert it to local time by subtracting the host start."
+      },
+      {
+        "code": "nested_media_start_basis_ambiguous",
+        "severity": "warning",
+        "message": "<audio id=\"s3-t2\"> has data-start=\"2.15\" inside a sub-composition. Nested media timing is local to its composition by default; a nonzero value can be confused with a legacy root-global timestamp.",
+        "selector": "#s3-t2",
+        "dataAttributes": {},
+        "sourceFile": "E:\\FKodeLabs\\Portfolio Projects\\FolioFind\\brag-output\\composition\\compositions\\s3-lock.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Keep data-start=\"2.15\" if it is composition-local. If this is a legacy root-global timestamp, add data-hf-media-start-basis=\"global\"; otherwise convert it to local time by subtracting the host start."
+      },
+      {
+        "code": "nested_media_start_basis_ambiguous",
+        "severity": "warning",
+        "message": "<audio id=\"s4-t1\"> has data-start=\"0.35\" inside a sub-composition. Nested media timing is local to its composition by default; a nonzero value can be confused with a legacy root-global timestamp.",
+        "selector": "#s4-t1",
+        "dataAttributes": {},
+        "sourceFile": "E:\\FKodeLabs\\Portfolio Projects\\FolioFind\\brag-output\\composition\\compositions\\s4-lifecycle.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Keep data-start=\"0.35\" if it is composition-local. If this is a legacy root-global timestamp, add data-hf-media-start-basis=\"global\"; otherwise convert it to local time by subtracting the host start."
+      },
+      {
+        "code": "nested_media_start_basis_ambiguous",
+        "severity": "warning",
+        "message": "<audio id=\"s4-t2\"> has data-start=\"1.0\" inside a sub-composition. Nested media timing is local to its composition by default; a nonzero value can be confused with a legacy root-global timestamp.",
+        "selector": "#s4-t2",
+        "dataAttributes": {},
+        "sourceFile": "E:\\FKodeLabs\\Portfolio Projects\\FolioFind\\brag-output\\composition\\compositions\\s4-lifecycle.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Keep data-start=\"1.0\" if it is composition-local. If this is a legacy root-global timestamp, add data-hf-media-start-basis=\"global\"; otherwise convert it to local time by subtracting the host start."
+      },
+      {
+        "code": "nested_media_start_basis_ambiguous",
+        "severity": "warning",
+        "message": "<audio id=\"s4-t3\"> has data-start=\"1.65\" inside a sub-composition. Nested media timing is local to its composition by default; a nonzero value can be confused with a legacy root-global timestamp.",
+        "selector": "#s4-t3",
+        "dataAttributes": {},
+        "sourceFile": "E:\\FKodeLabs\\Portfolio Projects\\FolioFind\\brag-output\\composition\\compositions\\s4-lifecycle.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Keep data-start=\"1.65\" if it is composition-local. If this is a legacy root-global timestamp, add data-hf-media-start-basis=\"global\"; otherwise convert it to local time by subtracting the host start."
+      },
+      {
+        "code": "nested_media_start_basis_ambiguous",
+        "severity": "warning",
+        "message": "<audio id=\"s4-t4\"> has data-start=\"2.25\" inside a sub-composition. Nested media timing is local to its composition by default; a nonzero value can be confused with a legacy root-global timestamp.",
+        "selector": "#s4-t4",
+        "dataAttributes": {},
+        "sourceFile": "E:\\FKodeLabs\\Portfolio Projects\\FolioFind\\brag-output\\composition\\compositions\\s4-lifecycle.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Keep data-start=\"2.25\" if it is composition-local. If this is a legacy root-global timestamp, add data-hf-media-start-basis=\"global\"; otherwise convert it to local time by subtracting the host start."
+      },
+      {
+        "code": "nested_media_start_basis_ambiguous",
+        "severity": "warning",
+        "message": "<audio id=\"s5-land\"> has data-start=\"0.35\" inside a sub-composition. Nested media timing is local to its composition by default; a nonzero value can be confused with a legacy root-global timestamp.",
+        "selector": "#s5-land",
+        "dataAttributes": {},
+        "sourceFile": "E:\\FKodeLabs\\Portfolio Projects\\FolioFind\\brag-output\\composition\\compositions\\s5-outro.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Keep data-start=\"0.35\" if it is composition-local. If this is a legacy root-global timestamp, add data-hf-media-start-basis=\"global\"; otherwise convert it to local time by subtracting the host start."
+      },
+      {
+        "code": "timeline_track_too_dense",
+        "severity": "warning",
+        "message": "This HTML file has 4 timed elements. Smaller sub-compositions keep timelines easier to read, iterate on, and diff.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "E:\\FKodeLabs\\Portfolio Projects\\FolioFind\\brag-output\\composition\\compositions\\s5-outro.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move coherent scene groups into smaller .html files and mount them from the parent with data-composition-src so the timeline stays easier to inspect, revise, and validate."
+      }
+    ],
+    "filesScanned": 7
+  },
+  "runtime": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": []
+  },
+  "layout": {
+    "ok": false,
+    "errorCount": 1,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "content_overlap",
+        "severity": "error",
+        "time": 3.4,
+        "selector": "span.s1-one",
+        "message": "Two text blocks overlap and may render unreadable.",
+        "rect": {
+          "left": 110,
+          "top": 647.8,
+          "right": 955.81,
+          "bottom": 901.8,
+          "width": 845.81,
+          "height": 254
+        },
+        "containerSelector": "#s1-sub",
+        "text": "One copy.",
+        "fixHint": "Give each block its own zone, or put data-layout-allow-overlap on the text or on a container inside the scene. A marker on the scene root does not apply. Decoration nobody needs to read can take data-layout-ignore.",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s1-hook.html",
+        "bbox": {
+          "x": 110,
+          "y": 647.8,
+          "width": 845.81,
+          "height": 254
+        },
+        "firstSeen": 1.741,
+        "lastSeen": 3.483,
+        "occurrences": 16,
+        "heldMs": 1742,
+        "times": [
+          1.741,
+          1.866,
+          1.99,
+          2.115,
+          2.239,
+          2.363,
+          2.488,
+          2.612,
+          2.737,
+          2.861,
+          2.985,
+          3.11,
+          3.234,
+          3.359,
+          3.4,
+          3.483
+        ]
+      }
+    ],
+    "duration": 20.4,
+    "samples": [
+      1.133,
+      3.4,
+      5.667,
+      7.933,
+      10.2,
+      12.467,
+      14.733,
+      17,
+      19.267
+    ],
+    "transitionSamples": [],
+    "transitionSamplesDropped": 0,
+    "tolerance": 2,
+    "totalIssueCount": 1,
+    "truncated": false,
+    "faceCheck": {
+      "ran": true,
+      "candidates": 0,
+      "faces": 0
+    }
+  },
+  "motion": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": false,
+    "samples": 0
+  },
+  "contrast": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 2,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "contrast_aa_failure",
+        "severity": "warning",
+        "message": "Contrast is 3.2:1; WCAG AA requires 4.5:1.",
+        "text": "SHELF · E2-114",
+        "fg": "rgb(167,125,66)",
+        "bg": "rgb(241,238,230)",
+        "ratio": 3.2,
+        "requiredRatio": 4.5,
+        "suggestedColor": "rgb(137,102,54)",
+        "large": false,
+        "selector": "div > div:nth-of-type(2) > div > div:nth-of-type(2) > div > span",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s2-shelf.html",
+        "bbox": {
+          "x": 313,
+          "y": 263,
+          "width": 224,
+          "height": 27
+        },
+        "time": 5.667,
+        "times": [
+          5.667
+        ]
+      },
+      {
+        "code": "contrast_aa_failure",
+        "severity": "warning",
+        "message": "Contrast is 2.74:1; WCAG AA requires 3:1.",
+        "text": "\"available\"",
+        "fg": "rgb(167,125,66)",
+        "bg": "rgb(226,221,207)",
+        "ratio": 2.74,
+        "requiredRatio": 3,
+        "suggestedColor": "rgb(158,118,62)",
+        "large": true,
+        "selector": "div > div:nth-of-type(3) > div > div:nth-of-type(2) > div > span:nth-of-type(2)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s3-lock.html",
+        "bbox": {
+          "x": 715.8125,
+          "y": 255,
+          "width": 224.40625,
+          "height": 44
+        },
+        "time": 10.2,
+        "times": [
+          10.2
+        ]
+      }
+    ],
+    "enabled": true,
+    "samples": [
+      1.133,
+      5.667,
+      10.2,
+      14.733,
+      19.267
+    ],
+    "checked": 33,
+    "passed": 31
+  },
+  "craft": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 8,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "first_frame_empty",
+        "severity": "warning",
+        "message": "Frame 0 shows only the background, and the first frame is the thumbnail on social players: have the title or key image already on screen at 0 s instead of entering from nothing; see references/review.md.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0
+      },
+      {
+        "code": "text_below_floor",
+        "severity": "warning",
+        "message": "Type floor is 28 px (2.6% of the 1080 px short side, what a phone can read) and \"same second\" renders at 26 px for 1.87 s: set reading text to at least 28 px, or put data-layout-ignore on text that is texture rather than reading; see references/look.md.",
+        "text": "same second",
+        "selector": "#s1-sub",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s1-hook.html",
+        "bbox": {
+          "x": 120,
+          "y": 841.29,
+          "width": 171.61,
+          "height": 34
+        },
+        "time": 1.741,
+        "times": [
+          1.741
+        ],
+        "fontPx": 26,
+        "floorPx": 28,
+        "seconds": 1.866,
+        "elements": [
+          {
+            "selector": "#s1-sub",
+            "text": "same second",
+            "fontPx": 26,
+            "time": 1.741,
+            "seconds": 1.866
+          }
+        ]
+      },
+      {
+        "code": "text_below_floor",
+        "severity": "warning",
+        "message": "Type floor is 28 px (2.6% of the 1080 px short side, what a phone can read) and 10 text elements stay under it for 0.5 s or more, the smallest \"SHELF · E2-114\" at 20 px: set reading text to at least 28 px, or put data-layout-ignore on text that is texture rather than reading; see references/look.md.",
+        "text": "SHELF · E2-114",
+        "selector": "span.s2-code",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s2-shelf.html",
+        "bbox": {
+          "x": 313,
+          "y": 278.83,
+          "width": 224,
+          "height": 27
+        },
+        "time": 3.856,
+        "times": [
+          3.856,
+          3.856,
+          3.856,
+          3.856,
+          3.856,
+          5.1,
+          5.349,
+          6.22,
+          6.22,
+          6.22
+        ],
+        "fontPx": 20,
+        "floorPx": 28,
+        "seconds": 4.353,
+        "elements": [
+          {
+            "selector": "span.s2-code",
+            "text": "SHELF · E2-114",
+            "fontPx": 20,
+            "time": 3.856,
+            "seconds": 4.353
+          },
+          {
+            "selector": "#s2-buyer-a",
+            "text": "reader@foliofind",
+            "fontPx": 22,
+            "time": 5.1,
+            "seconds": 3.109
+          },
+          {
+            "selector": "#s2-buyer-b",
+            "text": "mira@example.com",
+            "fontPx": 22,
+            "time": 5.349,
+            "seconds": 2.86
+          },
+          {
+            "selector": "div.s2-meta > span:nth-of-type(1)",
+            "text": "£8.50",
+            "fontPx": 24,
+            "time": 3.856,
+            "seconds": 4.353
+          },
+          {
+            "selector": "div.s2-meta > span:nth-of-type(2)",
+            "text": "sold by @bookroom",
+            "fontPx": 24,
+            "time": 3.856,
+            "seconds": 4.353
+          },
+          {
+            "selector": "#s2-tag",
+            "text": "AVAILABLE",
+            "fontPx": 24,
+            "time": 3.856,
+            "seconds": 4.353
+          },
+          {
+            "selector": "p.s2-cond",
+            "text": "Condition: good — foxed edges, tight spine",
+            "fontPx": 25,
+            "time": 3.856,
+            "seconds": 4.353
+          },
+          {
+            "selector": "#s2-note",
+            "text": "Its own condition, price, seller,",
+            "fontPx": 26,
+            "time": 6.22,
+            "seconds": 1.989
+          },
+          {
+            "selector": "#s2-note > strong:nth-of-type(1)",
+            "text": "One copy is one document.",
+            "fontPx": 26,
+            "time": 6.22,
+            "seconds": 1.989
+          },
+          {
+            "selector": "#s2-note > em:nth-of-type(1)",
+            "text": "reservation state.",
+            "fontPx": 26,
+            "time": 6.22,
+            "seconds": 1.989
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"One copy is one document. Its own condition, price, selle...\" (12 words) is on screen 2.00 s (±0.01 s), under its 3.07 s floor: hold it about 0.5 s + 0.3 s a word (4.10 s here) before it leaves or changes; see references/motion.md.",
+        "text": "One copy is one document. Its own condition, price, seller, reservation state.",
+        "selector": "#s2-note",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s2-shelf.html",
+        "bbox": {
+          "x": 1220,
+          "y": 352.33,
+          "width": 509.79999999999995,
+          "height": 71.30000000000001
+        },
+        "time": 6.103,
+        "words": 12,
+        "seconds": 1.998,
+        "floorSeconds": 3.075,
+        "measured": [
+          {
+            "time": 5.846,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 5.971,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 6.095,
+            "opacity": 0.44,
+            "heightPx": 71
+          },
+          {
+            "time": 6.22,
+            "opacity": 0.87,
+            "heightPx": 71
+          },
+          {
+            "time": 6.344,
+            "opacity": 0.99,
+            "heightPx": 71
+          },
+          {
+            "time": 6.468,
+            "opacity": 1,
+            "heightPx": 71
+          },
+          {
+            "time": 6.593,
+            "opacity": 1,
+            "heightPx": 71
+          },
+          {
+            "time": 7.712,
+            "opacity": 1,
+            "heightPx": 71
+          },
+          {
+            "time": 7.837,
+            "opacity": 1,
+            "heightPx": 71
+          },
+          {
+            "time": 7.961,
+            "opacity": 0.98,
+            "heightPx": 71
+          },
+          {
+            "time": 8.085,
+            "opacity": 0.62,
+            "heightPx": 71
+          },
+          {
+            "time": 8.21,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 8.334,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 8.459,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "text_below_floor",
+        "severity": "warning",
+        "message": "Type floor is 28 px (2.6% of the 1080 px short side, what a phone can read) and 4 text elements stay under it for 0.5 s or more, the smallest \"the copy moves for exactly one buyer\" at 23 px: set reading text to at least 28 px, or put data-layout-ignore on text that is texture rather than reading; see references/look.md.",
+        "text": "the copy moves for exactly one buyer",
+        "selector": "#s3-row1 > span:nth-of-type(3)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s3-lock.html",
+        "bbox": {
+          "x": 1343.54,
+          "y": 505.5,
+          "width": 409.29,
+          "height": 28
+        },
+        "time": 9.951,
+        "times": [
+          9.951,
+          9.951,
+          10.449,
+          10.449
+        ],
+        "fontPx": 23,
+        "floorPx": 28,
+        "seconds": 2.736,
+        "elements": [
+          {
+            "selector": "#s3-row1 > span:nth-of-type(3)",
+            "text": "the copy moves for exactly one buyer",
+            "fontPx": 23,
+            "time": 9.951,
+            "seconds": 2.736
+          },
+          {
+            "selector": "#s3-row2 > span:nth-of-type(3)",
+            "text": "the loser is told, not queued",
+            "fontPx": 23,
+            "time": 10.449,
+            "seconds": 2.238
+          },
+          {
+            "selector": "#s3-row1 > span:nth-of-type(1)",
+            "text": "reader@foliofind",
+            "fontPx": 26,
+            "time": 9.951,
+            "seconds": 2.736
+          },
+          {
+            "selector": "#s3-row2 > span:nth-of-type(1)",
+            "text": "mira@example.com",
+            "fontPx": 26,
+            "time": 10.449,
+            "seconds": 2.238
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"cancel or refund — the copy returns to AVAILABLE\" (8 words) is on screen 1.87 s (±0.01 s), under its 2.17 s floor: hold it about 0.5 s + 0.3 s a word (2.90 s here) before it leaves or changes; see references/motion.md.",
+        "text": "cancel or refund — the copy returns to AVAILABLE",
+        "selector": "#s4-return",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s4-lifecycle.html",
+        "bbox": {
+          "x": 523.19,
+          "y": 672.17,
+          "width": 873.6100000000001,
+          "height": 34
+        },
+        "time": 15.035,
+        "words": 8,
+        "seconds": 1.866,
+        "floorSeconds": 2.175,
+        "measured": [
+          {
+            "time": 14.678,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 14.802,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 14.927,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 15.051,
+            "opacity": 0.56,
+            "heightPx": 34
+          },
+          {
+            "time": 15.176,
+            "opacity": 0.93,
+            "heightPx": 34
+          },
+          {
+            "time": 15.3,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 15.424,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 16.42,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 16.544,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 16.668,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 16.793,
+            "opacity": 0.94,
+            "heightPx": 34
+          },
+          {
+            "time": 16.917,
+            "opacity": 0.42,
+            "heightPx": 34
+          },
+          {
+            "time": 17.041,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 17.166,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "text_below_floor",
+        "severity": "warning",
+        "message": "Type floor is 28 px (2.6% of the 1080 px short side, what a phone can read) and 2 text elements stay under it for 0.5 s or more, the smallest \"a 60-second sweeper releases expired ...\" at 24 px: set reading text to at least 28 px, or put data-layout-ignore on text that is texture rather than reading; see references/look.md.",
+        "text": "a 60-second sweeper releases expired reservations on its own",
+        "selector": "#s4-note",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s4-lifecycle.html",
+        "bbox": {
+          "x": 603.73,
+          "y": 786.2,
+          "width": 712.52,
+          "height": 29
+        },
+        "time": 15.798,
+        "times": [
+          15.051,
+          15.798
+        ],
+        "fontPx": 24,
+        "floorPx": 28,
+        "seconds": 1.119,
+        "elements": [
+          {
+            "selector": "#s4-note",
+            "text": "a 60-second sweeper releases expired reservations on its own",
+            "fontPx": 24,
+            "time": 15.798,
+            "seconds": 1.119
+          },
+          {
+            "selector": "#s4-return",
+            "text": "cancel or refund — the copy returns to AVAILABLE",
+            "fontPx": 26,
+            "time": 15.051,
+            "seconds": 1.866
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "The film's last line \"foliofind.furqankhan.dev\" (3 words) is on screen 1.60 s (±0.01 s), under the 2.00 s a closing line needs: hold it about 0.5 s + 0.3 s a word and at least 2 s before the film ends; see references/motion.md.",
+        "text": "foliofind.furqankhan.dev",
+        "selector": "#s5-links",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s5-outro.html",
+        "bbox": {
+          "x": 120,
+          "y": 739.14,
+          "width": 403.20000000000005,
+          "height": 37
+        },
+        "time": 18.806,
+        "words": 3,
+        "seconds": 1.598,
+        "floorSeconds": 2,
+        "measured": [
+          {
+            "time": 18.534,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 18.659,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 18.783,
+            "opacity": 0.47,
+            "heightPx": 37
+          },
+          {
+            "time": 18.907,
+            "opacity": 0.9,
+            "heightPx": 37
+          },
+          {
+            "time": 19.032,
+            "opacity": 0.99,
+            "heightPx": 37
+          },
+          {
+            "time": 19.156,
+            "opacity": 1,
+            "heightPx": 37
+          },
+          {
+            "time": 19.28,
+            "opacity": 1,
+            "heightPx": 37
+          },
+          {
+            "time": 19.902,
+            "opacity": 1,
+            "heightPx": 37
+          },
+          {
+            "time": 20.027,
+            "opacity": 1,
+            "heightPx": 37
+          },
+          {
+            "time": 20.151,
+            "opacity": 1,
+            "heightPx": 37
+          },
+          {
+            "time": 20.276,
+            "opacity": 1,
+            "heightPx": 37
+          }
+        ]
+      }
+    ],
+    "enabled": true,
+    "step": 0.12400000000000055,
+    "samples": 164
+  },
+  "audio": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": []
+  },
+  "hdr": {
+    "autoPromotion": null,
+    "inspection": "available"
+  },
+  "snapshots": {
+    "enabled": false,
+    "files": [],
+    "times": [],
+    "findingFiles": []
+  }
+}

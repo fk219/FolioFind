@@ -1,0 +1,1 @@
+﻿FolioFind: a second-hand bookshop where every listing is one physical copy - its own condition, price, seller, and reservation state. Two buyers, one lock, one winner. Cancel or refund returns the copy to the shelf.

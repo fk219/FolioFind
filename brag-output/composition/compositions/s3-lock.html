@@ -1,0 +1,116 @@
+<template>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js"></script>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #f1eee6;
+      background-image: repeating-linear-gradient(0deg, transparent 0 39px, rgba(23, 32, 27, 0.03) 39px 40px);
+      font-family: "Inter", sans-serif;
+      color: #17201b;
+      overflow: hidden;
+    }
+    .s3-kicker {
+      position: absolute;
+      top: 72px;
+      left: 120px;
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 28px;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: rgba(23, 32, 27, 0.55);
+    }
+    .s3-code {
+      position: absolute;
+      left: 120px;
+      top: 220px;
+      width: 1680px;
+      background: #e2ddcf;
+      border: 1px solid rgba(23, 32, 27, 0.17);
+      border-radius: 10px;
+      padding: 34px 44px;
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 34px;
+      color: #17201b;
+      white-space: nowrap;
+    }
+    .s3-code .kw { color: #274c3d; font-weight: 700; }
+    .s3-code .str { color: #a77d42; }
+    .s3-results {
+      position: absolute;
+      left: 120px;
+      top: 470px;
+      width: 1680px;
+    }
+    .s3-row {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      background: #f1eee6;
+      border: 1px solid rgba(23, 32, 27, 0.17);
+      border-radius: 10px;
+      padding: 30px 40px;
+      margin-bottom: 28px;
+      opacity: 0;
+    }
+    .s3-row-who {
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 26px;
+      width: 360px;
+      flex-shrink: 0;
+      color: #17201b;
+    }
+    .s3-row-out {
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+    }
+    .s3-row-out--win { color: #274c3d; }
+    .s3-row-out--conflict { color: #a77d42; }
+    .s3-row-note {
+      font-size: 23px;
+      color: rgba(23, 32, 27, 0.68);
+      margin-left: auto;
+    }
+  </style>
+
+  <div id="root" data-composition-id="s3" data-width="1920" data-height="1080">
+    <div id="s3-kicker-clip" class="clip" data-start="0.05" data-duration="4.45" data-track-index="1">
+      <p id="s3-kicker" class="s3-kicker">The lock · One conditional update</p>
+    </div>
+
+    <div id="s3-code-clip" class="clip" data-start="0.2" data-duration="4.3" data-track-index="2">
+      <div id="s3-code" class="s3-code"><span class="kw">findOneAndUpdate</span>({ status: <span class="str">"available"</span> }) — only one request wins</div>
+    </div>
+
+    <div id="s3-rows-clip" class="clip" data-start="1.5" data-duration="3" data-track-index="3">
+      <div id="s3-rows" class="s3-results">
+        <div id="s3-row1" class="s3-row">
+          <span class="s3-row-who">reader@foliofind</span>
+          <span id="s3-out1" class="s3-row-out s3-row-out--win">RESERVED</span>
+          <span class="s3-row-note">the copy moves for exactly one buyer</span>
+        </div>
+        <div id="s3-row2" class="s3-row">
+          <span class="s3-row-who">mira@example.com</span>
+          <span id="s3-out2" class="s3-row-out s3-row-out--conflict">409 CONFLICT</span>
+          <span class="s3-row-note">the loser is told, not queued</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- SFX -->
+    <audio id="s3-t1" data-start="1.55" data-duration="0.06" data-track-index="8" data-volume="0.5" src="assets/sfx/tick-soft.ogg"></audio>
+    <audio id="s3-t2" data-start="2.15" data-duration="0.06" data-track-index="8" data-volume="0.5" src="assets/sfx/tick-soft.ogg"></audio>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s3-kicker", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 0.05);
+    tl.fromTo("#s3-code", { opacity: 0, y: 22 }, { opacity: 1, y: 0, duration: 0.5, ease: "power4.out" }, 0.2);
+    tl.fromTo("#s3-row1", { opacity: 0, x: -50 }, { opacity: 1, x: 0, duration: 0.45, ease: "power3.out" }, 1.55);
+    tl.fromTo("#s3-row2", { opacity: 0, x: -50 }, { opacity: 1, x: 0, duration: 0.45, ease: "power3.out" }, 2.15);
+    tl.to(["#s3-kicker-clip", "#s3-code-clip", "#s3-rows-clip"], { opacity: 0, duration: 0.3, ease: "power2.in" }, 4.15);
+    window.__timelines["s3"] = tl;
+  </script>
+</template>

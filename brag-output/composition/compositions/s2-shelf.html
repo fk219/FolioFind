@@ -1,0 +1,158 @@
+<template>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js"></script>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #f1eee6;
+      background-image: repeating-linear-gradient(0deg, transparent 0 39px, rgba(23, 32, 27, 0.03) 39px 40px);
+      font-family: "Inter", sans-serif;
+      color: #17201b;
+      overflow: hidden;
+    }
+    .s2-kicker {
+      position: absolute;
+      top: 72px;
+      left: 120px;
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 28px;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: rgba(23, 32, 27, 0.55);
+    }
+    .s2-card {
+      position: absolute;
+      left: 260px;
+      top: 220px;
+      width: 900px;
+      background: #f1eee6;
+      border: 1px solid rgba(23, 32, 27, 0.17);
+      border-radius: 10px;
+      padding: 42px 52px;
+    }
+    .s2-code {
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 20px;
+      letter-spacing: 0.2em;
+      color: #a77d42;
+    }
+    .s2-title {
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: 52px;
+      font-weight: 500;
+      margin-top: 14px;
+      color: #17201b;
+    }
+    .s2-cond {
+      font-size: 25px;
+      color: rgba(23, 32, 27, 0.68);
+      margin-top: 14px;
+    }
+    .s2-meta {
+      display: flex;
+      align-items: center;
+      gap: 30px;
+      margin-top: 26px;
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 24px;
+      color: #17201b;
+    }
+    .s2-tag {
+      margin-left: auto;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      padding: 10px 20px;
+      border: 2px solid #a77d42;
+      border-radius: 6px;
+      color: #a77d42;
+    }
+    .s2-tag--reserved {
+      border-color: #274c3d;
+      color: #274c3d;
+    }
+    .s2-buyer {
+      position: absolute;
+      top: 560px;
+      width: 300px;
+      background: #f1eee6;
+      border: 1px solid rgba(23, 32, 27, 0.17);
+      border-radius: 10px;
+      padding: 22px 28px;
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 22px;
+      color: #17201b;
+      text-align: center;
+      opacity: 0;
+    }
+    .s2-buyer--a { left: 300px; }
+    .s2-buyer--b { left: 720px; }
+    .s2-note {
+      position: absolute;
+      left: 1220px;
+      top: 320px;
+      width: 560px;
+      font-size: 26px;
+      color: rgba(23, 32, 27, 0.68);
+      line-height: 1.55;
+    }
+    .s2-note strong {
+      color: #17201b;
+    }
+    .s2-note em {
+      font-style: normal;
+      font-weight: 700;
+      color: #274c3d;
+    }
+  </style>
+
+  <div id="root" data-composition-id="s2" data-width="1920" data-height="1080">
+    <div id="s2-kicker-clip" class="clip" data-start="0.05" data-duration="4.55" data-track-index="1">
+      <p id="s2-kicker" class="s2-kicker">The shelf · One physical copy</p>
+    </div>
+
+    <div id="s2-card-clip" class="clip" data-start="0.15" data-duration="4.45" data-track-index="2">
+      <div id="s2-card" class="s2-card">
+        <span class="s2-code">SHELF · E2-114</span>
+        <p class="s2-title">The Horizon Reader</p>
+        <p class="s2-cond">Condition: good — foxed edges, tight spine</p>
+        <div class="s2-meta">
+          <span>£8.50</span>
+          <span>sold by @bookroom</span>
+          <span id="s2-tag" class="s2-tag">AVAILABLE</span>
+        </div>
+      </div>
+    </div>
+
+    <div id="s2-buyer-a-clip" class="clip" data-start="1.4" data-duration="3.2" data-track-index="3">
+      <div id="s2-buyer-a" class="s2-buyer s2-buyer--a">reader@foliofind</div>
+    </div>
+    <div id="s2-buyer-b-clip" class="clip" data-start="1.4" data-duration="3.2" data-track-index="4">
+      <div id="s2-buyer-b" class="s2-buyer s2-buyer--b">mira@example.com</div>
+    </div>
+
+    <div id="s2-note-clip" class="clip" data-start="2.4" data-duration="2.2" data-track-index="5">
+      <p id="s2-note" class="s2-note"><strong>One copy is one document.</strong> Its own condition, price, seller, <em>reservation state.</em></p>
+    </div>
+
+    <!-- SFX -->
+    <audio id="s2-click1" data-start="1.55" data-duration="0.06" data-track-index="8" data-volume="0.55" src="assets/sfx/click.ogg"></audio>
+    <audio id="s2-click2" data-start="1.7" data-duration="0.06" data-track-index="8" data-volume="0.55" src="assets/sfx/click.ogg"></audio>
+    <audio id="s2-flip" data-start="1.95" data-duration="0.12" data-track-index="8" data-volume="0.75" src="assets/sfx/flip.ogg"></audio>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s2-kicker", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 0.05);
+    tl.fromTo("#s2-card", { opacity: 0, y: 36 }, { opacity: 1, y: 0, duration: 0.55, ease: "power4.out" }, 0.15);
+    tl.fromTo("#s2-buyer-a", { opacity: 0, x: -50 }, { opacity: 1, x: 0, duration: 0.4, ease: "power3.out" }, 1.4);
+    tl.fromTo("#s2-buyer-b", { opacity: 0, x: 50 }, { opacity: 1, x: 0, duration: 0.4, ease: "power3.out" }, 1.55);
+
+    // beat-locked: the RESERVED flip
+    tl.to("#s2-tag", { textContent: "RESERVED", duration: 0.01 }, 1.95);
+    tl.to("#s2-tag", { className: "s2-tag s2-tag--reserved", duration: 0.01 }, 1.95);
+
+    tl.fromTo("#s2-note", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 2.4);
+    tl.to(["#s2-kicker-clip", "#s2-card-clip", "#s2-buyer-a-clip", "#s2-buyer-b-clip", "#s2-note-clip"], { opacity: 0, duration: 0.3, ease: "power2.in" }, 4.25);
+    window.__timelines["s2"] = tl;
+  </script>
+</template>
